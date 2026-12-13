@@ -12,22 +12,30 @@ class TaiKhoanService
 {
     public function register(array $data): TaiKhoan
     {
-        return TaiKhoan::create([
-            'ma_tk' => 'TK_' . strtoupper(Str::random(6)),
-            'ho_ten' => $data['ho_ten'],
-            'email' => $data['email'],
-            'mat_khau' => Hash::make($data['mat_khau']),
-            'so_dien_thoai' => $data['so_dien_thoai'] ?? null,
-            'dia_chi' => $data['dia_chi'] ?? null,
-            'vai_tro_id' => $data['vai_tro_id'] ?? 3, // Mặc định khách hàng
-            'trang_thai' => 'hoat_dong',
-            'email_verified_at' => now(),
-        ]);
+        return DB::transaction(function () use ($data) {
+            $defaultRoleId = (int) ($data['vai_tro_id'] ?? 3);
+
+            $user = TaiKhoan::create([
+                'ma_tk' => 'TK_' . strtoupper(Str::random(6)),
+                'ho_ten' => $data['ho_ten'],
+                'email' => $data['email'],
+                'mat_khau' => Hash::make($data['mat_khau']),
+                'so_dien_thoai' => $data['so_dien_thoai'] ?? null,
+                'dia_chi' => $data['dia_chi'] ?? null,
+                'vai_tro_id' => $defaultRoleId,
+                'trang_thai' => 'hoat_dong',
+                'email_verified_at' => now(),
+            ]);
+
+            $user->vaiTros()->sync([$defaultRoleId]);
+
+            return $user;
+        });
     }
 
     public function attemptLogin(string $email, string $matKhau): ?TaiKhoan
     {
-        $user = TaiKhoan::where('email', $email)->first();
+        $user = TaiKhoan::with(['vaiTro', 'vaiTros.quyens'])->where('email', $email)->first();
 
         if ($user && Hash::check($matKhau, $user->mat_khau)) {
             if ($user->trang_thai !== 'hoat_dong') {
@@ -43,7 +51,7 @@ class TaiKhoanService
 
     public function search(string $keyword): Collection
     {
-        return TaiKhoan::with('vaiTro')
+        return TaiKhoan::with(['vaiTro', 'vaiTros'])
             ->where(function ($query) use ($keyword) {
                 $query->where('ho_ten', 'like', "%{$keyword}%")
                     ->orWhere('email', 'like', "%{$keyword}%")
@@ -54,36 +62,74 @@ class TaiKhoanService
             ->get();
     }
 
+    public function getFiltered(?string $keyword = null, ?int $vaiTroId = null): Collection
+    {
+        $query = TaiKhoan::with(['vaiTro', 'vaiTros']);
+
+        if (!empty($keyword)) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('ho_ten', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%")
+                    ->orWhere('so_dien_thoai', 'like', "%{$keyword}%")
+                    ->orWhere('ma_tk', 'like', "%{$keyword}%");
+            });
+        }
+
+        if (!empty($vaiTroId)) {
+            $query->where(function ($q) use ($vaiTroId) {
+                $q->whereHas('vaiTros', fn ($roleQuery) => $roleQuery->where('vai_tros.id', $vaiTroId))
+                    ->orWhere('vai_tro_id', $vaiTroId);
+            });
+        }
+
+        return $query->latest()->get();
+    }
+
     public function getAll(): Collection
     {
-        return TaiKhoan::with('vaiTro')->latest()->get();
+        return TaiKhoan::with(['vaiTro', 'vaiTros'])->latest()->get();
     }
 
     public function findById(int $id): ?TaiKhoan
     {
-        return TaiKhoan::with('vaiTro')->find($id);
+        return TaiKhoan::with(['vaiTro', 'vaiTros.quyens'])->find($id);
     }
 
     public function update(int $id, array $data): bool
     {
-        $user = TaiKhoan::findOrFail($id);
+        return DB::transaction(function () use ($id, $data) {
+            $user = TaiKhoan::findOrFail($id);
 
-        $updateData = [
-            'ho_ten' => $data['ho_ten'] ?? $user->ho_ten,
-            'email' => $data['email'] ?? $user->email,
-            'so_dien_thoai' => $data['so_dien_thoai'] ?? $user->so_dien_thoai,
-            'dia_chi' => $data['dia_chi'] ?? $user->dia_chi,
-        ];
+            $updateData = [
+                'ho_ten' => $data['ho_ten'] ?? $user->ho_ten,
+                'email' => $data['email'] ?? $user->email,
+                'so_dien_thoai' => $data['so_dien_thoai'] ?? $user->so_dien_thoai,
+                'dia_chi' => $data['dia_chi'] ?? $user->dia_chi,
+            ];
 
-        if (!empty($data['vai_tro_id'])) {
-            $updateData['vai_tro_id'] = $data['vai_tro_id'];
-        }
+            if (!empty($data['trang_thai'])) {
+                $updateData['trang_thai'] = $data['trang_thai'];
+            }
 
-        if (!empty($data['trang_thai'])) {
-            $updateData['trang_thai'] = $data['trang_thai'];
-        }
+            if (array_key_exists('vai_tro_ids', $data)) {
+                $roleIds = array_values(array_unique(array_map('intval', $data['vai_tro_ids'] ?? [])));
+                // Không cho phép gỡ bỏ vai trò Admin khỏi tài khoản quản trị gốc #1
+                if ((int) $user->id === 1 && !in_array(1, $roleIds, true)) {
+                    array_unshift($roleIds, 1);
+                }
+                $user->vaiTros()->sync($roleIds);
+                $updateData['vai_tro_id'] = $roleIds[0] ?? null;
+            } elseif (!empty($data['vai_tro_id'])) {
+                $roleId = (int) $data['vai_tro_id'];
+                $updateData['vai_tro_id'] = $roleId;
+                $user->vaiTros()->sync([$roleId]);
+            }
 
-        return $user->update($updateData);
+            $updated = $user->update($updateData);
+            $user->forgetCachedPermissions();
+
+            return $updated;
+        });
     }
 
     public function changePassword(int $id, string $oldPass, string $newPass): bool
