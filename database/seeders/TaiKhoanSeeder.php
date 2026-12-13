@@ -47,7 +47,8 @@ class TaiKhoanSeeder extends Seeder
         ];
 
         foreach ($accounts as $acc) {
-            TaiKhoan::updateOrCreate(['email' => $acc['email']], $acc);
+            $taiKhoan = TaiKhoan::updateOrCreate(['email' => $acc['email']], $acc);
+            $taiKhoan->vaiTros()->sync([$acc['vai_tro_id']]);
         }
     }
 }
