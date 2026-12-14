@@ -50,13 +50,19 @@
                     <td class="py-3 px-4 text-gray-600">{{ $tk->email }}</td>
                     <td class="py-3 px-4 text-gray-600">{{ $tk->so_dien_thoai ?? '—' }}</td>
                     <td class="py-3 px-4">
-                        @if($tk->vai_tro_id == 1)
-                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-bold text-[10px]">Quản trị viên</span>
-                        @elseif($tk->vai_tro_id == 2)
-                            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">Lễ tân</span>
-                        @else
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">Khách hàng</span>
-                        @endif
+                        <div class="flex flex-wrap gap-1">
+                            @foreach($tk->getEffectiveRoles() as $role)
+                                @if($role->id == 1)
+                                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                @elseif($role->id == 2)
+                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                @elseif($role->id == 3)
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                @endif
+                            @endforeach
+                        </div>
                     </td>
                     <td class="py-3 px-4">
                         @if($tk->trang_thai === 'hoat_dong')

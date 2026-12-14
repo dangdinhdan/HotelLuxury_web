@@ -41,7 +41,7 @@
 
             <div class="flex items-center space-x-4 text-xs">
                 @auth
-                    @if(Auth::user()->vai_tro_id <= 2)
+                    @if(Auth::user()->hasPermission('admin.access'))
                         <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 rounded-lg bg-[#d4af37] text-[#121a2f] font-bold shadow hover:bg-yellow-400 transition-all">
                             Vào Trang Quản Trị
                         </a>
@@ -84,7 +84,7 @@
 
             <div class="flex flex-wrap items-center justify-center gap-4">
                 @auth
-                    @if(Auth::user()->vai_tro_id <= 2)
+                    @if(Auth::user()->hasPermission('admin.access'))
                         <a href="{{ route('admin.dashboard') }}" class="gold-button px-7 py-3.5 rounded-xl text-[#121a2f] font-bold uppercase tracking-wider text-xs shadow-xl">
                             Truy Cập Trang Quản Trị Hệ Thống &rarr;
                         </a>

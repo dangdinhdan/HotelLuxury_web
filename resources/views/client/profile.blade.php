@@ -17,7 +17,7 @@
                 AURA HOTEL &amp; SUITES
             </a>
             <div class="flex items-center gap-4 text-xs">
-                @if(Auth::user()->vai_tro_id <= 2)
+                @if(Auth::user()->hasPermission('admin.access'))
                     <a href="{{ route('admin.dashboard') }}" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#121a2f] font-bold">Vào Trang Quản Trị</a>
                 @endif
                 <form action="{{ route('logout') }}" method="POST">

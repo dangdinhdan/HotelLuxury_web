@@ -16,10 +16,12 @@
             <h1 class="font-headline-lg text-2xl text-on-surface font-bold tracking-tight">Quản Lý Loại Phòng</h1>
             <p class="font-body-md text-xs text-on-surface-variant">Thiết lập danh mục hạng phòng, đơn giá niêm yết, sức chứa tối đa và mô tả tiêu chuẩn</p>
         </div>
+        @can('loai_phong.create')
         <button id="btn-add-room-type" class="inline-flex items-center justify-center gap-space-sm px-4 py-2.5 rounded-xl bg-primary-container text-white hover:bg-black transition-all shadow-md font-label-lg text-xs font-bold cursor-pointer shrink-0" type="button">
             <span class="material-symbols-outlined text-[18px]">add</span>
             <span>Thêm Loại Phòng Mới</span>
         </button>
+        @endcan
     </div>
 
    
@@ -90,12 +92,15 @@
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
+                                @can('loai_phong.update')
                                 <button class="btn-edit p-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors cursor-pointer" 
                                         title="Chỉnh sửa" 
                                         type="button"
                                         onclick='openEditModal(@json($lp))'>
                                     <span class="material-symbols-outlined text-[16px]">edit</span>
                                 </button>
+                                @endcan
+                                @can('loai_phong.delete')
                                 <form action="{{ route('admin.loai-phongs.destroy', $lp->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa loại phòng này?');" class="inline">
                                     @csrf
                                     @method('DELETE')
@@ -103,6 +108,10 @@
                                         <span class="material-symbols-outlined text-[16px]">delete</span>
                                     </button>
                                 </form>
+                                @endcan
+                                @if(!auth()->user()->hasAnyPermission(['loai_phong.update', 'loai_phong.delete']))
+                                    <span class="text-[10px] text-outline italic">Chỉ xem</span>
+                                @endif
                             </div>
                         </td>
                     </tr>

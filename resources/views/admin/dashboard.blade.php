@@ -24,16 +24,18 @@
         </div>
 
         <div class="flex items-center gap-2">
+            @can('tai_khoan.view')
             <a href="{{ route('admin.tai-khoans.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-container text-white hover:bg-black transition-all text-xs font-bold shadow-md">
-                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                <span class="material-symbols-outlined text-[18px]">group</span>
                 <span>Quản Lý Tài Khoản</span>
             </a>
-            @if(Auth::user()->vai_tro_id == 1)
+            @endcan
+            @can('vai_tro.view')
             <a href="{{ route('admin.vai-tros.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold transition-all shadow-sm">
                 <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
                 <span>Phân Quyền</span>
             </a>
-            @endif
+            @endcan
         </div>
     </section>
 
@@ -55,7 +57,9 @@
             </div>
             <div class="mt-4 pt-2 border-t border-gray-50 flex items-center justify-between text-xs text-on-surface-variant">
                 <span>Hội viên &amp; Nhân viên</span>
+                @can('tai_khoan.view')
                 <a href="{{ route('admin.tai-khoans.index') }}" class="text-blue-600 font-bold hover:underline">Chi tiết &rarr;</a>
+                @endcan
             </div>
         </div>
 
@@ -119,6 +123,7 @@
         </div>
     </section>
 
+    @can('tai_khoan.view')
     <!-- Recent Users Table -->
     <section class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-gray-100 flex flex-col gap-space-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
@@ -145,20 +150,26 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
-                    @forelse(\App\Models\TaiKhoan::with('vaiTro')->latest()->take(5)->get() as $tk)
+                    @forelse(\App\Models\TaiKhoan::with(['vaiTro', 'vaiTros'])->latest()->take(5)->get() as $tk)
                         <tr class="hover:bg-gray-50/80 transition-colors">
                             <td class="py-3 px-3 font-mono font-bold text-primary-container">{{ $tk->ma_tk ?? 'TK' . str_pad($tk->id, 4, '0', STR_PAD_LEFT) }}</td>
                             <td class="py-3 px-3 font-semibold text-gray-900">{{ $tk->ho_ten }}</td>
                             <td class="py-3 px-3 text-gray-600">{{ $tk->email }}</td>
                             <td class="py-3 px-3 text-gray-600">{{ $tk->so_dien_thoai ?? 'Chưa cập nhật' }}</td>
                             <td class="py-3 px-3">
-                                @if($tk->vai_tro_id == 1)
-                                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-bold text-[10px]">Quản trị viên</span>
-                                @elseif($tk->vai_tro_id == 2)
-                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">Lễ tân</span>
-                                @else
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">Khách hàng</span>
-                                @endif
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach($tk->getEffectiveRoles() as $role)
+                                        @if($role->id == 1)
+                                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                        @elseif($role->id == 2)
+                                            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                        @elseif($role->id == 3)
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-bold text-[10px]">{{ $role->ten_vai_tro }}</span>
+                                        @endif
+                                    @endforeach
+                                </div>
                             </td>
                             <td class="py-3 px-3">
                                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
@@ -176,6 +187,7 @@
             </table>
         </div>
     </section>
+    @endcan
 </div>
 
 <script>

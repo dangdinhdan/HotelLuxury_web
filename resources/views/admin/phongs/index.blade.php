@@ -21,10 +21,12 @@
         </div>
 
         <div class="flex items-center gap-2">
+            @can('phong.create')
             <button id="btn-add-room" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-container text-white hover:bg-black transition-all text-xs font-bold shadow-md cursor-pointer">
                 <span class="material-symbols-outlined text-[18px]">add</span>
                 <span>Thêm Phòng Mới</span>
             </button>
+            @endcan
         </div>
     </section>
 
@@ -133,6 +135,7 @@
                             <span class="font-headline font-bold text-sm text-on-surface">{{ number_format($p->gia_moi_dem, 0, ',', '.') }}đ <span class="text-[10px] text-outline font-normal">/đêm</span></span>
                         </div>
                         <div class="flex items-center gap-1">
+                            @can('phong.update_status')
                             <!-- Đổi nhanh trạng thái -->
                             <form action="{{ route('admin.phongs.update-status', $p->id) }}" method="POST" class="inline">
                                 @csrf
@@ -144,11 +147,15 @@
                                     <option value="bao_tri" {{ $p->trang_thai === 'bao_tri' ? 'selected' : '' }}>Bảo trì</option>
                                 </select>
                             </form>
+                            @endcan
 
+                            @can('phong.update')
                             <button onclick='openEditModal(@json($p))' class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer" title="Xem / Sửa" type="button">
                                 <span class="material-symbols-outlined text-[16px]">edit</span>
                             </button>
+                            @endcan
                             
+                            @can('phong.delete')
                             <form action="{{ route('admin.phongs.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Chuyển buồng phòng {{ $p->so_phong }} vào thùng rác?');" class="inline">
                                 @csrf
                                 @method('DELETE')
@@ -156,6 +163,7 @@
                                     <span class="material-symbols-outlined text-[16px]">delete</span>
                                 </button>
                             </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

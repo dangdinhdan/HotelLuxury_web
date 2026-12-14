@@ -57,7 +57,7 @@
                 <a href="{{ route('phongs.index') }}" class="font-semibold text-secondary transition-colors">Khám Phá & Đặt Phòng</a>
                 <a href="{{ route('home') }}" class="text-on-surface-variant hover:text-on-surface transition-colors">Trang Chủ</a>
                 @auth
-                    @if(auth()->user()->vai_tro_id == 1 || auth()->user()->vai_tro_id == 2)
+                    @if(auth()->user()->hasPermission('admin.access'))
                         <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-container hover:bg-secondary hover:text-white transition-all text-xs font-bold uppercase tracking-wider">
                             <span class="material-symbols-outlined text-[16px]">shield_person</span>
                             <span>Bảng Quản Trị</span>

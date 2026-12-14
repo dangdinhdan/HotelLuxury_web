@@ -92,47 +92,61 @@
                 <span>Bảng Tổng Quan</span>
             </a>
 
+            @can('tai_khoan.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold {{ request()->routeIs('admin.tai-khoans.*') ? 'bg-white text-on-surface font-bold shadow-sm' : 'text-primary-fixed hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.tai-khoans.index') }}">
                 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
                 <span>Quản Lý Tài Khoản</span>
             </a>
+            @endcan
 
-            @if(Auth::user()->vai_tro_id == 1)
+            @can('vai_tro.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold {{ request()->routeIs('admin.vai-tros.*') ? 'bg-white text-on-surface font-bold shadow-sm' : 'text-primary-fixed hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.vai-tros.index') }}">
                 <span class="material-symbols-outlined text-[20px]">verified_user</span>
                 <span>Phân Quyền Vai Trò</span>
             </a>
-            @endif
+            @endcan
 
+            @if(auth()->user()->hasAnyPermission(['phong.view', 'loai_phong.view', 'dat_phong.view', 'giao_dich.view', 'bao_cao.view']))
             <div class="my-2 border-t border-white/10"></div>
             <div class="px-space-md py-1">
                 <span class="text-[10px] uppercase tracking-wider text-primary-fixed/50 font-bold">Nghiệp Vụ Khách Sạn</span>
             </div>
+            @endif
 
+            @can('phong.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold {{ request()->routeIs('admin.phongs.*') ? 'bg-white text-on-surface font-bold shadow-sm' : 'text-primary-fixed hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.phongs.index') }}">
                 <span class="material-symbols-outlined text-[20px]">bed</span>
                 <span>Quản Lý Phòng</span>
             </a>
+            @endcan
 
+            @can('loai_phong.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold {{ request()->routeIs('admin.loai-phongs.*') ? 'bg-white text-on-surface font-bold shadow-sm' : 'text-primary-fixed hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.loai-phongs.index') }}">
                 <span class="material-symbols-outlined text-[20px]">category</span>
                 <span>Quản Lý Loại Phòng</span>
             </a>
+            @endcan
 
+            @can('dat_phong.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold text-primary-fixed/60 hover:bg-white/10 hover:text-white" href="#" title="Sẽ hoàn thiện ở Giai đoạn 4">
                 <span class="material-symbols-outlined text-[20px]">event_available</span>
                 <span>Quản Lý Đặt Phòng</span>
             </a>
+            @endcan
 
+            @can('giao_dich.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold text-primary-fixed/60 hover:bg-white/10 hover:text-white" href="#" title="Sẽ hoàn thiện ở Giai đoạn 5">
                 <span class="material-symbols-outlined text-[20px]">payments</span>
                 <span>Giao Dịch &amp; SePay</span>
             </a>
+            @endcan
 
+            @can('bao_cao.view')
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl transition-all text-xs font-semibold text-primary-fixed/60 hover:bg-white/10 hover:text-white" href="#" title="Sẽ hoàn thiện ở Giai đoạn 6">
                 <span class="material-symbols-outlined text-[20px]">monitoring</span>
                 <span>Báo Cáo Thống Kê</span>
             </a>
+            @endcan
         </nav>
     </div>
 
@@ -176,7 +190,7 @@
                 </div>
                 <div class="flex flex-col text-left">
                     <span class="text-xs text-on-surface font-bold">{{ Auth::user()->ho_ten ?? 'User' }}</span>
-                    <span class="text-[10px] text-secondary font-bold uppercase">{{ Auth::user()->vaiTro->ten_vai_tro ?? 'Thành viên' }}</span>
+                    <span class="text-[10px] text-secondary font-bold uppercase">{{ Auth::user()->role_names }}</span>
                 </div>
             </div>
         </div>
