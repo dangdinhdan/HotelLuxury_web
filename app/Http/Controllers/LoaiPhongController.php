@@ -56,6 +56,7 @@ class LoaiPhongController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $this->loaiPhongService->delete($id);
+
         return redirect()->route('admin.loai-phongs.index')->with('success', 'Đã xóa loại phòng vào thùng rác!');
     }
 }

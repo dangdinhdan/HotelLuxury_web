@@ -12,12 +12,12 @@ class CheckRole
     /**
      * Kiểm tra tài khoản hiện tại có ít nhất một vai trò yêu cầu hay không (hỗ trợ N-N).
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string[]  ...$roles
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
@@ -25,6 +25,7 @@ class CheckRole
 
         if ($user->trang_thai !== 'hoat_dong') {
             Auth::logout();
+
             return redirect()->route('login')
                 ->withErrors(['email' => 'Tài khoản của bạn đã bị khóa hoặc tạm ngưng hoạt động.']);
         }

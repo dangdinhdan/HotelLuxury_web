@@ -19,7 +19,7 @@ class UpdateVaiTroRequest extends FormRequest
         }
 
         return [
-            'ten_vai_tro' => 'required|string|max:100|unique:vai_tros,ten_vai_tro,' . $vaiTroId,
+            'ten_vai_tro' => 'required|string|max:100|unique:vai_tros,ten_vai_tro,'.$vaiTroId,
             'quyen_ids' => 'nullable|array',
             'quyen_ids.*' => 'integer|exists:quyens,id',
         ];

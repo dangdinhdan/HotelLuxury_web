@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\HinhAnhPhong;
 use App\Models\LoaiPhong;
 use App\Models\Phong;
-use App\Models\HinhAnhPhong;
 use Illuminate\Database\Seeder;
 
 class KhachSanSeeder extends Seeder

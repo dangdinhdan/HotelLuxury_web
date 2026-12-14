@@ -23,7 +23,7 @@ class VaiTroSeeder extends Seeder
         // Gán toàn bộ quyền cho Quản trị viên (id = 1)
         $allPermissionIds = Quyen::pluck('id')->toArray();
         $adminRole = VaiTro::find(1);
-        if ($adminRole && !empty($allPermissionIds)) {
+        if ($adminRole && ! empty($allPermissionIds)) {
             $adminRole->quyens()->sync($allPermissionIds);
         }
 

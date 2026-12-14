@@ -10,7 +10,7 @@ class UpdateTaiKhoanRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -29,7 +29,7 @@ class UpdateTaiKhoanRequest extends FormRequest
 
         return [
             'ho_ten' => 'required|string|max:100',
-            'email' => 'required|email|max:150|unique:tai_khoans,email,' . $userId,
+            'email' => 'required|email|max:150|unique:tai_khoans,email,'.$userId,
             'so_dien_thoai' => 'nullable|string|max:20',
             'dia_chi' => 'nullable|string|max:255',
             'vai_tro_id' => 'nullable|exists:vai_tros,id',

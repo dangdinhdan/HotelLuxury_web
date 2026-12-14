@@ -52,7 +52,7 @@ class PhongController extends Controller
 
         $this->phongService->create($validated, $imageFiles, $onlineUrl);
 
-        return redirect()->route('admin.phongs.index')->with('success', 'Đã thêm buồng phòng ' . $validated['so_phong'] . ' thành công!');
+        return redirect()->route('admin.phongs.index')->with('success', 'Đã thêm buồng phòng '.$validated['so_phong'].' thành công!');
     }
 
     /**
@@ -66,7 +66,7 @@ class PhongController extends Controller
 
         $this->phongService->update($id, $validated, $imageFiles, $onlineUrl);
 
-        return redirect()->route('admin.phongs.index')->with('success', 'Đã cập nhật phòng ' . $validated['so_phong'] . ' thành công!');
+        return redirect()->route('admin.phongs.index')->with('success', 'Đã cập nhật phòng '.$validated['so_phong'].' thành công!');
     }
 
     /**
@@ -89,6 +89,7 @@ class PhongController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $this->phongService->delete($id);
+
         return redirect()->route('admin.phongs.index')->with('success', 'Đã chuyển phòng vào thùng rác!');
     }
 
@@ -119,7 +120,7 @@ class PhongController extends Controller
     {
         $phong = $this->phongService->findById($id);
 
-        if (!$phong) {
+        if (! $phong) {
             abort(404, 'Không tìm thấy phòng nghỉ yêu cầu.');
         }
 
