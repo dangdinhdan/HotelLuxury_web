@@ -42,27 +42,58 @@ Route::middleware('auth')->group(function () {
     Route::post('/change-password', [TaiKhoanController::class, 'changePassword'])->name('change-password');
 });
 
-// Phân hệ Quản trị (Admin & Lễ Tân: vai_tro_id = 1 hoặc 2)
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:1,2'])->group(function () {
+// Phân hệ Quản trị (Áp dụng RBAC theo từng quyền hạn chi tiết)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:admin.access'])->group(function () {
     // Bảng tổng quan Dashboard
     Route::get('/', function () {
         return view('admin.dashboard');
     })->name('dashboard');
 
-    // Giai đoạn 2: Quản lý Tài khoản (Admin & Lễ tân đều xem được danh sách, cập nhật)
-    Route::get('/tai-khoans', [TaiKhoanController::class, 'index'])->name('tai-khoans.index');
-    Route::get('/tai-khoans/{id}', [TaiKhoanController::class, 'show'])->name('tai-khoans.show');
-    Route::put('/tai-khoans/{id}', [TaiKhoanController::class, 'update'])->name('tai-khoans.update');
-    Route::delete('/tai-khoans/{id}', [TaiKhoanController::class, 'destroy'])->name('tai-khoans.destroy');
+    // Quản lý Tài khoản
+    Route::get('/tai-khoans', [TaiKhoanController::class, 'index'])
+        ->middleware('permission:tai_khoan.view')->name('tai-khoans.index');
+    Route::get('/tai-khoans/{id}', [TaiKhoanController::class, 'show'])
+        ->middleware('permission:tai_khoan.view')->name('tai-khoans.show');
+    Route::put('/tai-khoans/{id}', [TaiKhoanController::class, 'update'])
+        ->middleware('permission:tai_khoan.update')->name('tai-khoans.update');
+    Route::delete('/tai-khoans/{id}', [TaiKhoanController::class, 'destroy'])
+        ->middleware('permission:tai_khoan.delete')->name('tai-khoans.destroy');
 
-    // Giai đoạn 3: Quản lý Phòng & Loại phòng
-    Route::resource('loai-phongs', LoaiPhongController::class)->except(['create', 'edit', 'show']);
-    Route::resource('phongs', PhongController::class)->except(['create', 'edit', 'show']);
-    Route::patch('/phongs/{id}/status', [PhongController::class, 'updateStatus'])->name('phongs.update-status');
+    // Quản lý Loại phòng
+    Route::get('/loai-phongs', [LoaiPhongController::class, 'index'])
+        ->middleware('permission:loai_phong.view')->name('loai-phongs.index');
+    Route::post('/loai-phongs', [LoaiPhongController::class, 'store'])
+        ->middleware('permission:loai_phong.create')->name('loai-phongs.store');
+    Route::put('/loai-phongs/{loai_phong}', [LoaiPhongController::class, 'update'])
+        ->middleware('permission:loai_phong.update')->name('loai-phongs.update');
+    Route::patch('/loai-phongs/{loai_phong}', [LoaiPhongController::class, 'update'])
+        ->middleware('permission:loai_phong.update');
+    Route::delete('/loai-phongs/{loai_phong}', [LoaiPhongController::class, 'destroy'])
+        ->middleware('permission:loai_phong.delete')->name('loai-phongs.destroy');
 
-    // Quản lý Phân quyền Vai trò (Chỉ Quản trị viên tối cao: vai_tro_id = 1)
-    Route::middleware('role:1')->group(function () {
-        Route::resource('vai-tros', VaiTroController::class)->except(['create', 'edit']);
-    });
+    // Quản lý Buồng phòng
+    Route::get('/phongs', [PhongController::class, 'index'])
+        ->middleware('permission:phong.view')->name('phongs.index');
+    Route::post('/phongs', [PhongController::class, 'store'])
+        ->middleware('permission:phong.create')->name('phongs.store');
+    Route::put('/phongs/{phong}', [PhongController::class, 'update'])
+        ->middleware('permission:phong.update')->name('phongs.update');
+    Route::patch('/phongs/{phong}', [PhongController::class, 'update'])
+        ->middleware('permission:phong.update');
+    Route::patch('/phongs/{id}/status', [PhongController::class, 'updateStatus'])
+        ->middleware('permission:phong.update_status')->name('phongs.update-status');
+    Route::delete('/phongs/{phong}', [PhongController::class, 'destroy'])
+        ->middleware('permission:phong.delete')->name('phongs.destroy');
+
+    // Quản lý Vai trò & Ma trận Phân quyền
+    Route::get('/vai-tros', [VaiTroController::class, 'index'])
+        ->middleware('permission:vai_tro.view')->name('vai-tros.index');
+    Route::post('/vai-tros', [VaiTroController::class, 'store'])
+        ->middleware('permission:vai_tro.create')->name('vai-tros.store');
+    Route::put('/vai-tros/{vai_tro}', [VaiTroController::class, 'update'])
+        ->middleware('permission:vai_tro.update')->name('vai-tros.update');
+    Route::patch('/vai-tros/{vai_tro}', [VaiTroController::class, 'update'])
+        ->middleware('permission:vai_tro.update');
+    Route::delete('/vai-tros/{vai_tro}', [VaiTroController::class, 'destroy'])
+        ->middleware('permission:vai_tro.delete')->name('vai-tros.destroy');
 });
-

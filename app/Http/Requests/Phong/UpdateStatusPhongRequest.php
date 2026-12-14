@@ -6,17 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateStatusPhongRequest extends FormRequest
 {
-    /**
-     * Xác thực quyền thực thi request.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission('phong.update_status') ?? false;
     }
 
-    /**
-     * Quy tắc cập nhật nhanh trạng thái buồng phòng.
-     */
     public function rules(): array
     {
         return [
@@ -24,9 +18,6 @@ class UpdateStatusPhongRequest extends FormRequest
         ];
     }
 
-    /**
-     * Thông báo lỗi tùy chỉnh tiếng Việt.
-     */
     public function messages(): array
     {
         return [

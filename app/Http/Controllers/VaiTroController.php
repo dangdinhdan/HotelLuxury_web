@@ -17,7 +17,9 @@ class VaiTroController extends Controller
     public function index(): View
     {
         $vaiTros = $this->vaiTroService->getAll();
-        return view('admin.vai-tros.index', compact('vaiTros'));
+        $quyenGroups = $this->vaiTroService->getPermissionsGrouped();
+
+        return view('admin.vai-tros.index', compact('vaiTros', 'quyenGroups'));
     }
 
     public function store(StoreVaiTroRequest $request): RedirectResponse

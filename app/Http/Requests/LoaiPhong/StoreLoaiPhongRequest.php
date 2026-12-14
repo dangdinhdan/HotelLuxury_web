@@ -6,17 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreLoaiPhongRequest extends FormRequest
 {
-    /**
-     * Xác thực quyền thực thi request.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission('loai_phong.create') ?? false;
     }
 
-    /**
-     * Quy tắc kiểm thực dữ liệu (Chuẩn Class Diagram: ten_loai_phong, mo_ta, gia_mac_dinh, so_nguoi_toi_da).
-     */
     public function rules(): array
     {
         return [
@@ -27,9 +21,6 @@ class StoreLoaiPhongRequest extends FormRequest
         ];
     }
 
-    /**
-     * Thông báo lỗi tùy chỉnh tiếng Việt.
-     */
     public function messages(): array
     {
         return [

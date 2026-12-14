@@ -56,7 +56,7 @@ class TaiKhoanController extends Controller
                 ->with('success', 'Đăng nhập trang quản trị thành công!');
         }
 
-        return redirect()->intended(route('profile'))
+        return redirect()->intended(route('home'))
             ->with('success', 'Chào mừng bạn trở lại với Aura Hotel!');
     }
 
@@ -70,7 +70,7 @@ class TaiKhoanController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('profile')
+        return redirect()->route('home')
             ->with('success', 'Chúc mừng bạn đã gia nhập Aura Privilege Club thành công!');
     }
 

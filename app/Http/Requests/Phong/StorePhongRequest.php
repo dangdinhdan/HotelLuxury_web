@@ -6,17 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StorePhongRequest extends FormRequest
 {
-    /**
-     * Xác thực quyền thực thi request.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission('phong.create') ?? false;
     }
 
-    /**
-     * Quy tắc kiểm thực dữ liệu khi tạo buồng phòng mới.
-     */
     public function rules(): array
     {
         return [
@@ -33,9 +27,6 @@ class StorePhongRequest extends FormRequest
         ];
     }
 
-    /**
-     * Thông báo lỗi tùy chỉnh tiếng Việt.
-     */
     public function messages(): array
     {
         return [
