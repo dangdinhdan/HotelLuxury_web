@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\TaiKhoanController;
-use App\Http\Controllers\VaiTroController;
 use App\Http\Controllers\LoaiPhongController;
 use App\Http\Controllers\PhongController;
+use App\Http\Controllers\TaiKhoanController;
+use App\Http\Controllers\VaiTroController;
 use Illuminate\Support\Facades\Route;
 
 /*

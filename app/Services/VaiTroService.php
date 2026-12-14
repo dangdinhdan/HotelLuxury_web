@@ -66,6 +66,7 @@ class VaiTroService
         }
 
         $vaiTro = VaiTro::findOrFail($id);
+
         return (bool) $vaiTro->delete();
     }
 }

@@ -12,12 +12,12 @@ class CheckPermission
     /**
      * Kiểm tra tài khoản hiện tại có ít nhất một trong các quyền yêu cầu hay không.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string[]  ...$permissions
      */
     public function handle(Request $request, Closure $next, ...$permissions): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
@@ -25,6 +25,7 @@ class CheckPermission
 
         if ($user->trang_thai !== 'hoat_dong') {
             Auth::logout();
+
             return redirect()->route('login')
                 ->withErrors(['email' => 'Tài khoản của bạn đã bị khóa hoặc tạm ngưng hoạt động.']);
         }

@@ -14,12 +14,12 @@ class LoaiPhongService
     {
         $query = LoaiPhong::withCount('phongs');
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = trim($filters['search']);
             $query->where('ten_loai_phong', 'like', "%{$search}%");
         }
 
-        if (!empty($filters['price_range']) && $filters['price_range'] !== 'all') {
+        if (! empty($filters['price_range']) && $filters['price_range'] !== 'all') {
             if ($filters['price_range'] === 'under-3') {
                 $query->where('gia_mac_dinh', '<', 3000000);
             } elseif ($filters['price_range'] === '3-6') {
@@ -74,6 +74,7 @@ class LoaiPhongService
     public function delete(int $id): bool
     {
         $loaiPhong = LoaiPhong::findOrFail($id);
+
         return $loaiPhong->delete();
     }
 }

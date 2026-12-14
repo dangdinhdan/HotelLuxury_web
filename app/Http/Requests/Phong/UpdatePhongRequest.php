@@ -19,7 +19,7 @@ class UpdatePhongRequest extends FormRequest
         }
 
         return [
-            'so_phong' => 'required|string|max:50|unique:phongs,so_phong,' . $phongId,
+            'so_phong' => 'required|string|max:50|unique:phongs,so_phong,'.$phongId,
             'loai_phong_id' => 'required|exists:loai_phongs,id',
             'gia_moi_dem' => 'required|numeric|min:0',
             'suc_chua_toi_da' => 'required|integer|min:1',

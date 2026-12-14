@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Phong;
 use App\Models\HinhAnhPhong;
+use App\Models\Phong;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,20 +17,20 @@ class PhongService
     {
         $query = Phong::with(['loaiPhong', 'hinhAnhs']);
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = trim($filters['search']);
             $query->where('so_phong', 'like', "%{$search}%");
         }
 
-        if (!empty($filters['tang']) && $filters['tang'] !== 'all') {
-            $query->where('tang', (int)$filters['tang']);
+        if (! empty($filters['tang']) && $filters['tang'] !== 'all') {
+            $query->where('tang', (int) $filters['tang']);
         }
 
-        if (!empty($filters['loai_phong_id']) && $filters['loai_phong_id'] !== 'all') {
-            $query->where('loai_phong_id', (int)$filters['loai_phong_id']);
+        if (! empty($filters['loai_phong_id']) && $filters['loai_phong_id'] !== 'all') {
+            $query->where('loai_phong_id', (int) $filters['loai_phong_id']);
         }
 
-        if (!empty($filters['trang_thai']) && $filters['trang_thai'] !== 'all') {
+        if (! empty($filters['trang_thai']) && $filters['trang_thai'] !== 'all') {
             // Hỗ trợ map trạng thái từ UI pill: ready -> trong, occupied -> dang_o, cleaning -> dang_don, maintenance -> bao_tri
             $statusMap = [
                 'ready' => 'trong',
@@ -91,18 +91,18 @@ class PhongService
                 HinhAnhPhong::create([
                     'phong_id' => $phong->id,
                     'url' => $url,
-                    'is_primary' => !$hasPrimary,
+                    'is_primary' => ! $hasPrimary,
                 ]);
                 $hasPrimary = true;
             }
         }
 
         // Lưu ảnh URL online nếu có
-        if (!empty($onlineUrl)) {
+        if (! empty($onlineUrl)) {
             HinhAnhPhong::create([
                 'phong_id' => $phong->id,
                 'url' => $onlineUrl,
-                'is_primary' => !$hasPrimary,
+                'is_primary' => ! $hasPrimary,
             ]);
             $hasPrimary = true;
         }
@@ -131,7 +131,7 @@ class PhongService
             }
         }
 
-        if (!empty($onlineUrl)) {
+        if (! empty($onlineUrl)) {
             HinhAnhPhong::create([
                 'phong_id' => $phong->id,
                 'url' => $onlineUrl,
@@ -149,6 +149,7 @@ class PhongService
     {
         $phong = Phong::findOrFail($id);
         $phong->trang_thai = $status;
+
         return $phong->save();
     }
 
@@ -158,6 +159,7 @@ class PhongService
     public function delete(int $id): bool
     {
         $phong = Phong::findOrFail($id);
+
         return $phong->delete();
     }
 
@@ -169,30 +171,30 @@ class PhongService
         $query = Phong::with(['loaiPhong', 'hinhAnhs'])
             ->where('trang_thai', 'trong');
 
-        if (!empty($filters['loai_phong_id']) && $filters['loai_phong_id'] !== 'all') {
-            $query->where('loai_phong_id', (int)$filters['loai_phong_id']);
+        if (! empty($filters['loai_phong_id']) && $filters['loai_phong_id'] !== 'all') {
+            $query->where('loai_phong_id', (int) $filters['loai_phong_id']);
         }
 
-        if (!empty($filters['max_price'])) {
-            $query->where('gia_moi_dem', '<=', (float)$filters['max_price']);
+        if (! empty($filters['max_price'])) {
+            $query->where('gia_moi_dem', '<=', (float) $filters['max_price']);
         }
 
-        if (!empty($filters['suc_chua'])) {
-            $query->where('suc_chua_toi_da', '>=', (int)$filters['suc_chua']);
+        if (! empty($filters['suc_chua'])) {
+            $query->where('suc_chua_toi_da', '>=', (int) $filters['suc_chua']);
         }
 
         // Loại trừ phòng đã có người đặt trong khoảng ngày check-in / check-out nếu truyền vào
         if ($checkIn && $checkOut) {
             $query->whereDoesntHave('datPhongs', function ($q) use ($checkIn, $checkOut) {
                 $q->whereIn('trang_thai', ['cho_xac_nhan', 'da_xac_nhan', 'dang_o'])
-                  ->where(function ($sub) use ($checkIn, $checkOut) {
-                      $sub->whereBetween('ngay_nhan_phong', [$checkIn, $checkOut])
-                          ->orWhereBetween('ngay_tra_phong', [$checkIn, $checkOut])
-                          ->orWhere(function ($overlap) use ($checkIn, $checkOut) {
-                              $overlap->where('ngay_nhan_phong', '<=', $checkIn)
-                                      ->where('ngay_tra_phong', '>=', $checkOut);
-                          });
-                  });
+                    ->where(function ($sub) use ($checkIn, $checkOut) {
+                        $sub->whereBetween('ngay_nhan_phong', [$checkIn, $checkOut])
+                            ->orWhereBetween('ngay_tra_phong', [$checkIn, $checkOut])
+                            ->orWhere(function ($overlap) use ($checkIn, $checkOut) {
+                                $overlap->where('ngay_nhan_phong', '<=', $checkIn)
+                                    ->where('ngay_tra_phong', '>=', $checkOut);
+                            });
+                    });
             });
         }
 
