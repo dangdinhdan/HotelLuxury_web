@@ -16,7 +16,7 @@ class TaiKhoanService
             $defaultRoleId = (int) ($data['vai_tro_id'] ?? 3);
 
             $user = TaiKhoan::create([
-                'ma_tk' => 'TK_' . strtoupper(Str::random(6)),
+                'ma_tk' => 'TK_'.strtoupper(Str::random(6)),
                 'ho_ten' => $data['ho_ten'],
                 'email' => $data['email'],
                 'mat_khau' => Hash::make($data['mat_khau']),
@@ -43,6 +43,7 @@ class TaiKhoanService
             }
 
             $user->update(['last_login_at' => now()]);
+
             return $user;
         }
 
@@ -66,7 +67,7 @@ class TaiKhoanService
     {
         $query = TaiKhoan::with(['vaiTro', 'vaiTros']);
 
-        if (!empty($keyword)) {
+        if (! empty($keyword)) {
             $query->where(function ($q) use ($keyword) {
                 $q->where('ho_ten', 'like', "%{$keyword}%")
                     ->orWhere('email', 'like', "%{$keyword}%")
@@ -75,7 +76,7 @@ class TaiKhoanService
             });
         }
 
-        if (!empty($vaiTroId)) {
+        if (! empty($vaiTroId)) {
             $query->where(function ($q) use ($vaiTroId) {
                 $q->whereHas('vaiTros', fn ($roleQuery) => $roleQuery->where('vai_tros.id', $vaiTroId))
                     ->orWhere('vai_tro_id', $vaiTroId);
@@ -107,19 +108,21 @@ class TaiKhoanService
                 'dia_chi' => $data['dia_chi'] ?? $user->dia_chi,
             ];
 
-            if (!empty($data['trang_thai'])) {
+            if (! empty($data['trang_thai'])) {
                 $updateData['trang_thai'] = $data['trang_thai'];
             }
 
             if (array_key_exists('vai_tro_ids', $data)) {
                 $roleIds = array_values(array_unique(array_map('intval', $data['vai_tro_ids'] ?? [])));
                 // Không cho phép gỡ bỏ vai trò Admin khỏi tài khoản quản trị gốc #1
-                if ((int) $user->id === 1 && !in_array(1, $roleIds, true)) {
+                if ((int) $user->id === 1 && ! in_array(1, $roleIds, true)) {
                     array_unshift($roleIds, 1);
                 }
                 $user->vaiTros()->sync($roleIds);
-                $updateData['vai_tro_id'] = $roleIds[0] ?? null;
-            } elseif (!empty($data['vai_tro_id'])) {
+                if (! empty($roleIds)) {
+                    $updateData['vai_tro_id'] = $roleIds[0];
+                }
+            } elseif (! empty($data['vai_tro_id'])) {
                 $roleId = (int) $data['vai_tro_id'];
                 $updateData['vai_tro_id'] = $roleId;
                 $user->vaiTros()->sync([$roleId]);
@@ -136,7 +139,7 @@ class TaiKhoanService
     {
         $user = TaiKhoan::findOrFail($id);
 
-        if (!Hash::check($oldPass, $user->mat_khau)) {
+        if (! Hash::check($oldPass, $user->mat_khau)) {
             return false;
         }
 
@@ -148,6 +151,7 @@ class TaiKhoanService
     public function softDelete(int $id): bool
     {
         $user = TaiKhoan::findOrFail($id);
+
         return (bool) $user->delete();
     }
 
@@ -170,12 +174,12 @@ class TaiKhoanService
     {
         $record = DB::table('password_reset_tokens')->where('email', $email)->first();
 
-        if (!$record || !Hash::check($token, $record->token)) {
+        if (! $record || ! Hash::check($token, $record->token)) {
             return false;
         }
 
         $user = TaiKhoan::where('email', $email)->first();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

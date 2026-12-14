@@ -131,7 +131,9 @@ class TaiKhoan extends Authenticatable
 
         $roles = $this->relationLoaded('vaiTros')
             ? $this->vaiTros->loadMissing('quyens')
-            : $this->getEffectiveRoles()->load('quyens');
+            : $this->getEffectiveRoles();
+
+        $roles->each(fn ($role) => $role->loadMissing('quyens'));
 
         $this->cachedPermissions = $roles
             ->flatMap(fn ($role) => $role->quyens->pluck('ma_quyen'))
@@ -187,6 +189,7 @@ class TaiKhoan extends Authenticatable
     public function getRoleNamesAttribute(): string
     {
         $names = $this->getEffectiveRoles()->pluck('ten_vai_tro')->filter();
+
         return $names->isNotEmpty() ? $names->implode(', ') : 'Thành viên';
     }
 

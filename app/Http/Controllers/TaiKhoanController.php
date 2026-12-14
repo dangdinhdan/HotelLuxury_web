@@ -29,10 +29,11 @@ class TaiKhoanController extends Controller
     {
         if ($request->isMethod('get')) {
             if (Auth::check()) {
-                return Auth::user()->vai_tro_id <= 2
+                return Auth::user()->hasPermission('admin.access')
                     ? redirect()->route('admin.dashboard')
                     : redirect()->route('profile');
             }
+
             return view('auth.login');
         }
 
@@ -42,7 +43,7 @@ class TaiKhoanController extends Controller
 
         $user = $this->taiKhoanService->attemptLogin($credentials['email'], $credentials['mat_khau']);
 
-        if (!$user) {
+        if (! $user) {
             return back()->withInput()->withErrors([
                 'email' => 'Thông tin đăng nhập không chính xác hoặc tài khoản đã bị khóa.',
             ]);
@@ -51,7 +52,7 @@ class TaiKhoanController extends Controller
         Auth::login($user, $loginRequest->boolean('remember'));
         $request->session()->regenerate();
 
-        if ($user->vai_tro_id <= 2) {
+        if ($user->hasPermission('admin.access')) {
             return redirect()->intended(route('admin.dashboard'))
                 ->with('success', 'Đăng nhập trang quản trị thành công!');
         }
@@ -95,15 +96,10 @@ class TaiKhoanController extends Controller
         $keyword = $request->input('keyword');
         $vaiTroId = $request->input('vai_tro_id');
 
-        if (!empty($keyword)) {
-            $taiKhoans = $this->taiKhoanService->search($keyword);
-        } else {
-            $taiKhoans = $this->taiKhoanService->getAll();
-        }
-
-        if (!empty($vaiTroId)) {
-            $taiKhoans = $taiKhoans->where('vai_tro_id', $vaiTroId);
-        }
+        $taiKhoans = $this->taiKhoanService->getFiltered(
+            $keyword,
+            ! empty($vaiTroId) ? (int) $vaiTroId : null
+        );
 
         $vaiTros = $this->vaiTroService->getAll();
 
@@ -117,7 +113,7 @@ class TaiKhoanController extends Controller
     {
         $taiKhoan = $this->taiKhoanService->findById($id);
 
-        if (!$taiKhoan) {
+        if (! $taiKhoan) {
             abort(404, 'Tài khoản không tồn tại.');
         }
 
@@ -134,9 +130,10 @@ class TaiKhoanController extends Controller
         $targetId = $id ?? Auth::id();
         $data = $request->validated();
 
-        // Khách hàng thông thường không được tự phân quyền hoặc đổi trạng thái
-        if (Auth::user()->vai_tro_id > 2) {
-            unset($data['vai_tro_id'], $data['trang_thai']);
+        // Cập nhật hồ sơ cá nhân (/profile) hoặc người dùng không có quyền cập nhật tài khoản
+        // không được phép tự thay đổi vai trò hoặc trạng thái
+        if ($id === null || ! Auth::user()->hasPermission('tai_khoan.update')) {
+            unset($data['vai_tro_id'], $data['vai_tro_ids'], $data['trang_thai']);
         }
 
         $this->taiKhoanService->update($targetId, $data);
@@ -153,7 +150,7 @@ class TaiKhoanController extends Controller
         $userId = Auth::id();
         $result = $this->taiKhoanService->changePassword($userId, $validated['old_password'], $validated['new_password']);
 
-        if (!$result) {
+        if (! $result) {
             return back()->withErrors(['old_password' => 'Mật khẩu hiện tại không chính xác.']);
         }
 
@@ -183,7 +180,7 @@ class TaiKhoanController extends Controller
         $validated = $request->validated();
         $token = $this->taiKhoanService->createResetToken($validated['email']);
 
-        return back()->with('success', 'Yêu cầu khôi phục mật khẩu đã được tiếp nhận. Token xác thực: ' . substr($token, 0, 8) . '...');
+        return back()->with('success', 'Yêu cầu khôi phục mật khẩu đã được tiếp nhận. Token xác thực: '.substr($token, 0, 8).'...');
     }
 
     /**
@@ -194,7 +191,7 @@ class TaiKhoanController extends Controller
         $validated = $request->validated();
         $success = $this->taiKhoanService->resetPassword($validated['email'], $validated['token'], $validated['new_password']);
 
-        if (!$success) {
+        if (! $success) {
             return back()->withErrors(['token' => 'Mã token không hợp lệ hoặc đã hết hạn.']);
         }
 
