@@ -13,6 +13,7 @@ use Database\Seeders\TaiKhoanSeeder;
 use Database\Seeders\VaiTroSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class RbacAuthorizationTest extends TestCase
@@ -31,7 +32,8 @@ class RbacAuthorizationTest extends TestCase
         ]);
     }
 
-    public function test_khach_hang_khong_the_truy_cap_admin_va_khong_the_tu_nang_quyen(): void
+    #[Test]
+    public function profileUpdate_KhiKhachHangTruyCapAdminHoacTuNangQuyen_BiChan403VaKhongDoiVaiTro(): void
     {
         $customer = TaiKhoan::where('email', 'khachhang@gmail.com')->firstOrFail();
 
@@ -55,7 +57,8 @@ class RbacAuthorizationTest extends TestCase
         $this->assertSame([3], $customer->vaiTros()->pluck('vai_tros.id')->all());
     }
 
-    public function test_le_tan_chi_co_cac_quyen_duoc_cap_va_bi_chan_quyen_quan_tri_cao(): void
+    #[Test]
+    public function adminRoutes_KhiLeTanTruyCap_ChiDuocQuyenCapVaBiChanQuyenQuanTriCao(): void
     {
         $receptionist = TaiKhoan::where('email', 'letan@hotelluxury.vn')->firstOrFail();
         $customer = TaiKhoan::where('email', 'khachhang@gmail.com')->firstOrFail();
@@ -67,10 +70,10 @@ class RbacAuthorizationTest extends TestCase
         $this->actingAs($receptionist)->get('/admin/phongs')->assertOk();
         $this->actingAs($receptionist)->get('/admin/loai-phongs')->assertOk();
         $this->actingAs($receptionist)->get('/admin/tai-khoans')->assertOk();
-        $this->actingAs($receptionist)->get('/admin/tai-khoans/' . $customer->id)->assertOk();
+        $this->actingAs($receptionist)->get('/admin/tai-khoans/'.$customer->id)->assertOk();
 
         // Đổi trạng thái phòng được phép
-        $this->actingAs($receptionist)->patch('/admin/phongs/' . $phong->id . '/status', [
+        $this->actingAs($receptionist)->patch('/admin/phongs/'.$phong->id.'/status', [
             'trang_thai' => 'dang_don',
         ])->assertRedirect();
         $this->assertSame('dang_don', $phong->fresh()->trang_thai);
@@ -83,16 +86,17 @@ class RbacAuthorizationTest extends TestCase
             'gia_mac_dinh' => 1000000,
             'so_nguoi_toi_da' => 2,
         ])->assertForbidden();
-        $this->actingAs($receptionist)->delete('/admin/loai-phongs/' . $loaiPhong->id)->assertForbidden();
-        $this->actingAs($receptionist)->put('/admin/tai-khoans/' . $customer->id, [
+        $this->actingAs($receptionist)->delete('/admin/loai-phongs/'.$loaiPhong->id)->assertForbidden();
+        $this->actingAs($receptionist)->put('/admin/tai-khoans/'.$customer->id, [
             'ho_ten' => 'Hack Name',
             'email' => $customer->email,
             'vai_tro_ids' => [1],
         ])->assertForbidden();
-        $this->actingAs($receptionist)->delete('/admin/tai-khoans/' . $customer->id)->assertForbidden();
+        $this->actingAs($receptionist)->delete('/admin/tai-khoans/'.$customer->id)->assertForbidden();
     }
 
-    public function test_admin_tao_vai_tro_moi_gan_nhieu_vai_tro_va_hop_nhat_quyen(): void
+    #[Test]
+    public function taiKhoanUpdate_KhiAdminTaoVaiTroMoiVaGanNhieuVaiTro_HopNhatQuyenChinhXac(): void
     {
         $admin = TaiKhoan::where('email', 'admin@hotelluxury.vn')->firstOrFail();
         $quyenIds = Quyen::whereIn('ma_quyen', ['admin.access', 'loai_phong.view', 'loai_phong.create'])->pluck('id')->all();
@@ -117,7 +121,7 @@ class RbacAuthorizationTest extends TestCase
             'trang_thai' => 'hoat_dong',
         ]);
 
-        $this->actingAs($admin)->put('/admin/tai-khoans/' . $staff->id, [
+        $this->actingAs($admin)->put('/admin/tai-khoans/'.$staff->id, [
             'ho_ten' => $staff->ho_ten,
             'email' => $staff->email,
             'vai_tro_ids' => [2, $customRole->id],
