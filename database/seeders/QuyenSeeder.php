@@ -16,6 +16,7 @@ class QuyenSeeder extends Seeder
 
             // Tài khoản
             ['ma_quyen' => 'tai_khoan.view', 'ten_quyen' => 'Xem danh sách & hồ sơ tài khoản', 'nhom' => 'Tài khoản', 'mo_ta' => 'Xem thông tin người dùng và hội viên'],
+            ['ma_quyen' => 'tai_khoan.create', 'ten_quyen' => 'Tạo tài khoản mới', 'nhom' => 'Tài khoản', 'mo_ta' => 'Tạo mới tài khoản nhân viên hoặc khách hàng từ trang quản trị'],
             ['ma_quyen' => 'tai_khoan.update', 'ten_quyen' => 'Cập nhật thông tin tài khoản', 'nhom' => 'Tài khoản', 'mo_ta' => 'Chỉnh sửa họ tên, email, SĐT, địa chỉ người dùng'],
             ['ma_quyen' => 'tai_khoan.assign_role', 'ten_quyen' => 'Phân vai trò & khóa tài khoản', 'nhom' => 'Tài khoản', 'mo_ta' => 'Gán nhiều vai trò và bật/tắt trạng thái hoạt động'],
             ['ma_quyen' => 'tai_khoan.delete', 'ten_quyen' => 'Xóa mềm tài khoản', 'nhom' => 'Tài khoản', 'mo_ta' => 'Đưa tài khoản vào danh sách lưu trữ'],

@@ -33,6 +33,32 @@ class TaiKhoanService
         });
     }
 
+    public function createByAdmin(array $data): TaiKhoan
+    {
+        return DB::transaction(function () use ($data) {
+            $roleIds = array_values(array_unique(array_map('intval', $data['vai_tro_ids'] ?? [])));
+            if (empty($roleIds)) {
+                $roleIds = [3];
+            }
+
+            $user = TaiKhoan::create([
+                'ma_tk' => 'TK_'.strtoupper(Str::random(6)),
+                'ho_ten' => $data['ho_ten'],
+                'email' => $data['email'],
+                'mat_khau' => Hash::make($data['mat_khau']),
+                'so_dien_thoai' => $data['so_dien_thoai'] ?? null,
+                'dia_chi' => $data['dia_chi'] ?? null,
+                'vai_tro_id' => $roleIds[0],
+                'trang_thai' => $data['trang_thai'] ?? 'hoat_dong',
+                'email_verified_at' => now(),
+            ]);
+
+            $user->vaiTros()->sync($roleIds);
+
+            return $user;
+        });
+    }
+
     public function attemptLogin(string $email, string $matKhau): ?TaiKhoan
     {
         $user = TaiKhoan::with(['vaiTro', 'vaiTros.quyens'])->where('email', $email)->first();

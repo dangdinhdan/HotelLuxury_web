@@ -52,6 +52,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:admin.ac
     // Quản lý Tài khoản
     Route::get('/tai-khoans', [TaiKhoanController::class, 'index'])
         ->middleware('permission:tai_khoan.view')->name('tai-khoans.index');
+    Route::get('/tai-khoans/create', [TaiKhoanController::class, 'create'])
+        ->middleware('permission:tai_khoan.create')->name('tai-khoans.create');
+    Route::post('/tai-khoans', [TaiKhoanController::class, 'store'])
+        ->middleware('permission:tai_khoan.create')->name('tai-khoans.store');
     Route::get('/tai-khoans/{id}', [TaiKhoanController::class, 'show'])
         ->middleware('permission:tai_khoan.view')->name('tai-khoans.show');
     Route::put('/tai-khoans/{id}', [TaiKhoanController::class, 'update'])

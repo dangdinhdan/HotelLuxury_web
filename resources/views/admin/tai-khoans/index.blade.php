@@ -12,19 +12,28 @@
             <p class="text-xs text-on-surface-variant">Quản lý tài khoản khách hàng, nhân viên và phân quyền truy cập</p>
         </div>
 
-        <form action="{{ route('admin.tai-khoans.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center bg-gray-100 px-3 py-2 rounded-xl text-xs w-64">
-                <span class="material-symbols-outlined text-[18px] text-gray-400 mr-1.5">search</span>
-                <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm theo tên, email, SĐT..." class="bg-transparent text-gray-800 placeholder-gray-400 focus:outline-none w-full">
-            </div>
-            <select name="vai_tro_id" class="bg-gray-100 px-3 py-2 rounded-xl text-xs text-gray-700 border-none focus:ring-0">
-                <option value="">Tất cả vai trò</option>
-                @foreach($vaiTros as $vt)
-                    <option value="{{ $vt->id }}" {{ request('vai_tro_id') == $vt->id ? 'selected' : '' }}>{{ $vt->ten_vai_tro }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-bold hover:bg-black transition-all">Lọc</button>
-        </form>
+        <div class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('admin.tai-khoans.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-gray-100 px-3 py-2 rounded-xl text-xs w-64">
+                    <span class="material-symbols-outlined text-[18px] text-gray-400 mr-1.5">search</span>
+                    <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm theo tên, email, SĐT..." class="bg-transparent text-gray-800 placeholder-gray-400 focus:outline-none w-full">
+                </div>
+                <select name="vai_tro_id" class="bg-gray-100 px-3 py-2 rounded-xl text-xs text-gray-700 border-none focus:ring-0">
+                    <option value="">Tất cả vai trò</option>
+                    @foreach($vaiTros as $vt)
+                        <option value="{{ $vt->id }}" {{ request('vai_tro_id') == $vt->id ? 'selected' : '' }}>{{ $vt->ten_vai_tro }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-bold hover:bg-black transition-all cursor-pointer">Lọc</button>
+            </form>
+
+            @can('tai_khoan.create')
+            <a href="{{ route('admin.tai-khoans.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary text-on-secondary hover:bg-secondary/90 text-xs font-bold shadow-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                <span>Thêm Tài Khoản</span>
+            </a>
+            @endcan
+        </div>
     </div>
 
     <!-- Table of Users -->

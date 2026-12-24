@@ -7,6 +7,7 @@ use App\Http\Requests\TaiKhoan\ForgotPasswordRequest;
 use App\Http\Requests\TaiKhoan\LoginRequest;
 use App\Http\Requests\TaiKhoan\RegisterRequest;
 use App\Http\Requests\TaiKhoan\ResetPasswordRequest;
+use App\Http\Requests\TaiKhoan\StoreTaiKhoanRequest;
 use App\Http\Requests\TaiKhoan\UpdateTaiKhoanRequest;
 use App\Services\TaiKhoanService;
 use App\Services\VaiTroService;
@@ -104,6 +105,35 @@ class TaiKhoanController extends Controller
         $vaiTros = $this->vaiTroService->getAll();
 
         return view('admin.tai-khoans.index', compact('taiKhoans', 'vaiTros'));
+    }
+
+    /**
+     * Form tạo tài khoản mới trong trang Quản trị
+     */
+    public function create(): View
+    {
+        $vaiTros = $this->vaiTroService->getAll();
+
+        return view('admin.tai-khoans.create', compact('vaiTros'));
+    }
+
+    /**
+     * Lưu tài khoản mới do Admin tạo
+     */
+    public function store(StoreTaiKhoanRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        // Nếu người tạo không có quyền phân vai trò thì mặc định gán vai trò Khách hàng (3) và Hoạt động
+        if (! Auth::user()->hasPermission('tai_khoan.assign_role')) {
+            $data['vai_tro_ids'] = [3];
+            $data['trang_thai'] = 'hoat_dong';
+        }
+
+        $user = $this->taiKhoanService->createByAdmin($data);
+
+        return redirect()->route('admin.tai-khoans.index')
+            ->with('success', 'Đã tạo tài khoản '.$user->ho_ten.' ('.$user->ma_tk.') thành công!');
     }
 
     /**
