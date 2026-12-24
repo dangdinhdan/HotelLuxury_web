@@ -76,4 +76,32 @@ class VaiTroManagementTest extends TestCase
             ])
             ->assertSessionHasErrors('ten_vai_tro');
     }
+
+    #[Test]
+    public function createVaEditPages_HienThiFormChuanVaKiemTraQuyenVa404(): void
+    {
+        $receptionist = TaiKhoan::where('email', 'letan@hotelluxury.vn')->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.vai-tros.create'))
+            ->assertOk()
+            ->assertSee('Tạo Vai Trò');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.vai-tros.create'))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.vai-tros.edit', 2))
+            ->assertOk()
+            ->assertSee('Nhân viên lễ tân');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.vai-tros.edit', 2))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.vai-tros.edit', 99999))
+            ->assertNotFound();
+    }
 }

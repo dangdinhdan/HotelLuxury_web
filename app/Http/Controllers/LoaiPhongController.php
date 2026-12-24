@@ -31,6 +31,14 @@ class LoaiPhongController extends Controller
     }
 
     /**
+     * Form thêm mới loại phòng.
+     */
+    public function create(): View
+    {
+        return view('admin.loai-phongs.create');
+    }
+
+    /**
      * Thêm mới loại phòng.
      */
     public function store(StoreLoaiPhongRequest $request): RedirectResponse
@@ -38,6 +46,20 @@ class LoaiPhongController extends Controller
         $this->loaiPhongService->create($request->validated());
 
         return redirect()->route('admin.loai-phongs.index')->with('success', 'Đã thêm hạng phòng mới thành công!');
+    }
+
+    /**
+     * Form chỉnh sửa loại phòng.
+     */
+    public function edit(int $id): View
+    {
+        $loaiPhong = $this->loaiPhongService->findById($id);
+
+        if (! $loaiPhong) {
+            abort(404, 'Loại phòng không tồn tại.');
+        }
+
+        return view('admin.loai-phongs.edit', compact('loaiPhong'));
     }
 
     /**

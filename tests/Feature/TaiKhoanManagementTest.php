@@ -95,4 +95,46 @@ class TaiKhoanManagementTest extends TestCase
 
         $this->assertGuest();
     }
+
+    #[Test]
+    public function createVaStore_KhiAdminTaoTaiKhoanMoi_LuuThanhCongVaChanNguoiKhongCoQuyen(): void
+    {
+        $admin = TaiKhoan::where('email', 'admin@hotelluxury.vn')->firstOrFail();
+        $receptionist = TaiKhoan::where('email', 'letan@hotelluxury.vn')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.tai-khoans.create'))
+            ->assertOk()
+            ->assertSee('Tạo Tài Khoản Mới');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.tai-khoans.create'))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post(route('admin.tai-khoans.store'), [
+                'ho_ten' => 'Nhân Viên Mới',
+                'email' => 'nvmoi@hotelluxury.vn',
+                'mat_khau' => 'secret123',
+                'mat_khau_confirmation' => 'secret123',
+                'so_dien_thoai' => '0909123456',
+                'vai_tro_ids' => [2, 3],
+                'trang_thai' => 'hoat_dong',
+            ])
+            ->assertRedirect(route('admin.tai-khoans.index'));
+
+        $created = TaiKhoan::with('vaiTros')->where('email', 'nvmoi@hotelluxury.vn')->firstOrFail();
+        $this->assertSame('Nhân Viên Mới', $created->ho_ten);
+        $this->assertCount(2, $created->vaiTros);
+
+        $this->actingAs($admin)
+            ->post(route('admin.tai-khoans.store'), [
+                'ho_ten' => 'Trùng Email',
+                'email' => 'nvmoi@hotelluxury.vn',
+                'mat_khau' => '123',
+                'mat_khau_confirmation' => '456',
+                'vai_tro_ids' => [],
+            ])
+            ->assertSessionHasErrors(['email', 'mat_khau', 'vai_tro_ids']);
+    }
 }

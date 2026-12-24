@@ -120,4 +120,84 @@ class PhongManagementTest extends TestCase
             ])
             ->assertSessionHasErrors(['so_phong', 'trang_thai']);
     }
+
+    #[Test]
+    public function createVaEditPages_HienThiFormChuanVaKiemTraQuyenVa404(): void
+    {
+        $receptionist = TaiKhoan::where('email', 'letan@hotelluxury.vn')->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.phongs.create'))
+            ->assertOk()
+            ->assertSee('Thiết Lập Thông Tin Phòng Mới');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.phongs.create'))
+            ->assertForbidden();
+
+        $phong = Phong::create([
+            'so_phong' => '202',
+            'loai_phong_id' => $this->loaiPhong->id,
+            'gia_moi_dem' => 2600000,
+            'suc_chua_toi_da' => 2,
+            'tang' => 2,
+            'trang_thai' => 'trong',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.phongs.edit', $phong->id))
+            ->assertOk()
+            ->assertSee('Chỉnh Sửa Thông Tin Buồng Phòng 202');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.phongs.edit', $phong->id))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.phongs.edit', 99999))
+            ->assertNotFound();
+    }
+
+    #[Test]
+    public function update_KhiXoaAnhCu_XoaFileVatLyVaTuDongGanAnhChinhMoi(): void
+    {
+        Storage::fake('public');
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+        $this->actingAs($this->admin)
+            ->post('/admin/phongs', [
+                'so_phong' => '601',
+                'loai_phong_id' => $this->loaiPhong->id,
+                'gia_moi_dem' => 3200000,
+                'suc_chua_toi_da' => 2,
+                'tang' => 6,
+                'trang_thai' => 'trong',
+                'hinh_anh_files' => [UploadedFile::fake()->createWithContent('601.png', $pngBytes)],
+                'hinh_anh_url' => 'https://example.com/601-second.jpg',
+            ])
+            ->assertRedirect(route('admin.phongs.index'));
+
+        $phong = Phong::with('hinhAnhs')->where('so_phong', '601')->firstOrFail();
+        $primaryImg = $phong->hinhAnhs->firstWhere('is_primary', true);
+        $secondImg = $phong->hinhAnhs->firstWhere('is_primary', false);
+        $relativePath = ltrim(substr($primaryImg->url, strlen('/storage/')), '/');
+
+        Storage::disk('public')->assertExists($relativePath);
+
+        $this->actingAs($this->admin)
+            ->put('/admin/phongs/'.$phong->id, [
+                'so_phong' => '601',
+                'loai_phong_id' => $this->loaiPhong->id,
+                'gia_moi_dem' => 3200000,
+                'suc_chua_toi_da' => 2,
+                'tang' => 6,
+                'trang_thai' => 'trong',
+                'deleted_image_ids' => [$primaryImg->id],
+            ])
+            ->assertRedirect(route('admin.phongs.index'));
+
+        $this->assertDatabaseMissing('hinh_anh_phongs', ['id' => $primaryImg->id]);
+        Storage::disk('public')->assertMissing($relativePath);
+        $this->assertTrue((bool) $secondImg->fresh()->is_primary);
+    }
 }

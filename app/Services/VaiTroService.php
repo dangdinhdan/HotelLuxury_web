@@ -15,6 +15,11 @@ class VaiTroService
         return VaiTro::with('quyens')->withCount('taiKhoans')->get();
     }
 
+    public function findById(int $id): ?VaiTro
+    {
+        return VaiTro::with('quyens')->find($id);
+    }
+
     /**
      * Lấy toàn bộ danh sách quyền gom nhóm theo phân hệ để hiển thị trên UI ma trận phân quyền.
      */

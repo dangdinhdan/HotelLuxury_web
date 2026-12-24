@@ -82,4 +82,38 @@ class LoaiPhongManagementTest extends TestCase
             ])
             ->assertSessionHasErrors(['ten_loai_phong', 'gia_mac_dinh', 'so_nguoi_toi_da']);
     }
+
+    #[Test]
+    public function createVaEditPages_HienThiFormChuanVaKiemTraQuyenVa404(): void
+    {
+        $receptionist = TaiKhoan::where('email', 'letan@hotelluxury.vn')->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.loai-phongs.create'))
+            ->assertOk()
+            ->assertSee('Thêm Loại Phòng Mới');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.loai-phongs.create'))
+            ->assertForbidden();
+
+        $loaiPhong = LoaiPhong::create([
+            'ten_loai_phong' => 'Royal Suite',
+            'gia_mac_dinh' => 8000000,
+            'so_nguoi_toi_da' => 4,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.loai-phongs.edit', $loaiPhong->id))
+            ->assertOk()
+            ->assertSee('Chỉnh Sửa Loại Phòng: Royal Suite');
+
+        $this->actingAs($receptionist)
+            ->get(route('admin.loai-phongs.edit', $loaiPhong->id))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.loai-phongs.edit', 99999))
+            ->assertNotFound();
+    }
 }

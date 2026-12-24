@@ -66,8 +66,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:admin.ac
     // Quản lý Loại phòng
     Route::get('/loai-phongs', [LoaiPhongController::class, 'index'])
         ->middleware('permission:loai_phong.view')->name('loai-phongs.index');
+    Route::get('/loai-phongs/create', [LoaiPhongController::class, 'create'])
+        ->middleware('permission:loai_phong.create')->name('loai-phongs.create');
     Route::post('/loai-phongs', [LoaiPhongController::class, 'store'])
         ->middleware('permission:loai_phong.create')->name('loai-phongs.store');
+    Route::get('/loai-phongs/{loai_phong}/edit', [LoaiPhongController::class, 'edit'])
+        ->middleware('permission:loai_phong.update')->name('loai-phongs.edit');
     Route::put('/loai-phongs/{loai_phong}', [LoaiPhongController::class, 'update'])
         ->middleware('permission:loai_phong.update')->name('loai-phongs.update');
     Route::patch('/loai-phongs/{loai_phong}', [LoaiPhongController::class, 'update'])
@@ -78,8 +82,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:admin.ac
     // Quản lý Buồng phòng
     Route::get('/phongs', [PhongController::class, 'index'])
         ->middleware('permission:phong.view')->name('phongs.index');
+    Route::get('/phongs/create', [PhongController::class, 'create'])
+        ->middleware('permission:phong.create')->name('phongs.create');
     Route::post('/phongs', [PhongController::class, 'store'])
         ->middleware('permission:phong.create')->name('phongs.store');
+    Route::get('/phongs/{phong}/edit', [PhongController::class, 'edit'])
+        ->middleware('permission:phong.update')->name('phongs.edit');
     Route::put('/phongs/{phong}', [PhongController::class, 'update'])
         ->middleware('permission:phong.update')->name('phongs.update');
     Route::patch('/phongs/{phong}', [PhongController::class, 'update'])
@@ -92,8 +100,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'permission:admin.ac
     // Quản lý Vai trò & Ma trận Phân quyền
     Route::get('/vai-tros', [VaiTroController::class, 'index'])
         ->middleware('permission:vai_tro.view')->name('vai-tros.index');
+    Route::get('/vai-tros/create', [VaiTroController::class, 'create'])
+        ->middleware('permission:vai_tro.create')->name('vai-tros.create');
     Route::post('/vai-tros', [VaiTroController::class, 'store'])
         ->middleware('permission:vai_tro.create')->name('vai-tros.store');
+    Route::get('/vai-tros/{vai_tro}/edit', [VaiTroController::class, 'edit'])
+        ->middleware('permission:vai_tro.update')->name('vai-tros.edit');
     Route::put('/vai-tros/{vai_tro}', [VaiTroController::class, 'update'])
         ->middleware('permission:vai_tro.update')->name('vai-tros.update');
     Route::patch('/vai-tros/{vai_tro}', [VaiTroController::class, 'update'])

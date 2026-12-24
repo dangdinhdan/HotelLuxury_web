@@ -17,10 +17,10 @@
             <p class="font-body-md text-xs text-on-surface-variant">Thiết lập danh mục hạng phòng, đơn giá niêm yết, sức chứa tối đa và mô tả tiêu chuẩn</p>
         </div>
         @can('loai_phong.create')
-        <button id="btn-add-room-type" class="inline-flex items-center justify-center gap-space-sm px-4 py-2.5 rounded-xl bg-primary-container text-white hover:bg-black transition-all shadow-md font-label-lg text-xs font-bold cursor-pointer shrink-0" type="button">
+        <a href="{{ route('admin.loai-phongs.create') }}" class="inline-flex items-center justify-center gap-space-sm px-4 py-2.5 rounded-xl bg-primary-container text-white hover:bg-black transition-all shadow-md font-label-lg text-xs font-bold shrink-0">
             <span class="material-symbols-outlined text-[18px]">add</span>
             <span>Thêm Loại Phòng Mới</span>
-        </button>
+        </a>
         @endcan
     </div>
 
@@ -93,12 +93,11 @@
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
                                 @can('loai_phong.update')
-                                <button class="btn-edit p-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors cursor-pointer" 
-                                        title="Chỉnh sửa" 
-                                        type="button"
-                                        onclick='openEditModal(@json($lp))'>
+                                <a href="{{ route('admin.loai-phongs.edit', $lp->id) }}"
+                                   class="btn-edit p-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors"
+                                   title="Chỉnh sửa">
                                     <span class="material-symbols-outlined text-[16px]">edit</span>
-                                </button>
+                                </a>
                                 @endcan
                                 @can('loai_phong.delete')
                                 <form action="{{ route('admin.loai-phongs.destroy', $lp->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa loại phòng này?');" class="inline">
@@ -132,114 +131,11 @@
         </div>
     </div>
 </div>
-
-<!-- Modal Thêm / Sửa Loại Phòng (Đúng giao diện theo c:\Users\Admin\Downloads\quanlyloaiphong\modal_them_sua_loaiphong) -->
-<div id="room-type-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-primary-container/60 backdrop-blur-sm p-space-md overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="bg-surface-container-lowest rounded-xl shadow-[0_8px_24px_-4px_rgba(18,26,47,0.12)] w-full max-w-2xl overflow-hidden my-auto border border-outline-variant/30">
-        <!-- Header -->
-        <div class="px-space-lg py-space-md bg-surface-container-low/50 flex items-start justify-between gap-space-md border-b border-outline-variant/30">
-            <div class="flex flex-col gap-space-xs">
-                <h2 class="font-headline-md text-lg font-bold text-on-surface" id="modal-title">Thêm / Sửa Loại Phòng Mới</h2>
-                <p class="font-body-sm text-xs text-on-surface-variant">Thiết lập thông tin hạng phòng, đơn giá niêm yết và số người tối đa</p>
-            </div>
-            <button class="p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer" id="btn-close-modal" title="Đóng" type="button">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-        </div>
-
-        <!-- Form Body -->
-        <form id="modal-form" method="POST" action="{{ route('admin.loai-phongs.store') }}" class="p-space-lg flex flex-col gap-space-md max-h-[75vh] overflow-y-auto text-xs">
-            @csrf
-            <div id="method-container"></div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                <div class="flex flex-col gap-space-xs">
-                    <label class="font-bold text-gray-700">Tên loại phòng <span class="text-error">*</span></label>
-                    <input id="input-ten-loai-phong" name="ten_loai_phong" required class="w-full h-11 px-space-md rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-xs focus:outline-none focus:bg-surface-container transition-colors" placeholder="VD: Deluxe King Garden" type="text">
-                </div>
-                <div class="flex flex-col gap-space-xs">
-                    <label class="font-bold text-gray-700">Đơn giá mặc định / đêm (VNĐ) <span class="text-error">*</span></label>
-                    <input id="input-gia-mac-dinh" name="gia_mac_dinh" required class="w-full h-11 px-space-md rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-xs font-semibold focus:outline-none focus:bg-surface-container transition-colors" placeholder="1850000" type="number" min="0" step="10000">
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-space-xs">
-                <label class="font-bold text-gray-700">Sức chứa người lớn tối đa <span class="text-error">*</span></label>
-                <select id="input-so-nguoi-toi-da" name="so_nguoi_toi_da" required class="w-full h-11 px-space-md rounded-xl bg-surface-container-low text-on-surface font-body-md text-xs focus:outline-none focus:bg-surface-container transition-colors cursor-pointer">
-                    <option value="1">1 Người lớn</option>
-                    <option value="2" selected>2 Người lớn</option>
-                    <option value="3">3 Người lớn</option>
-                    <option value="4">4 Người lớn</option>
-                    <option value="5">5 Người lớn</option>
-                    <option value="6">6 Người lớn</option>
-                </select>
-            </div>
-
-            <div class="flex flex-col gap-space-xs">
-                <label class="font-bold text-gray-700">Mô tả tiêu chuẩn</label>
-                <textarea id="input-mo-ta" name="mo_ta" class="w-full p-space-md rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-xs focus:outline-none focus:bg-surface-container transition-colors resize-none leading-relaxed" placeholder="Nhập mô tả ngắn gọn về không gian, tầm nhìn và phong cách kiến trúc đặc trưng của hạng phòng..." rows="4"></textarea>
-            </div>
-
-            <!-- Footer Buttons -->
-            <div class="px-space-lg py-space-md bg-surface-container-low/50 flex items-center justify-end gap-space-sm border-t border-outline-variant/30 -mx-space-lg -mb-space-lg mt-2">
-                <button class="px-space-lg py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors font-bold text-xs cursor-pointer whitespace-nowrap" id="btn-cancel-modal" type="button">
-                    Hủy bỏ
-                </button>
-                <button class="px-space-lg py-2.5 rounded-xl bg-secondary text-on-secondary hover:bg-on-secondary-fixed-variant transition-all shadow-md font-bold text-xs cursor-pointer" id="btn-save-modal" type="submit">
-                    Lưu Loại Phòng
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
 <script>
     (function () {
-        const modal = document.getElementById('room-type-modal');
-        const modalForm = document.getElementById('modal-form');
-        const modalTitle = document.getElementById('modal-title');
-        const methodContainer = document.getElementById('method-container');
-        const btnAdd = document.getElementById('btn-add-room-type');
-        const btnClose = document.getElementById('btn-close-modal');
-        const btnCancel = document.getElementById('btn-cancel-modal');
-
-        function showModal() {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function hideModal() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        window.openCreateModal = function () {
-            modalTitle.textContent = 'Thêm Loại Phòng Mới';
-            modalForm.action = "{{ route('admin.loai-phongs.store') }}";
-            methodContainer.innerHTML = '';
-            modalForm.reset();
-            showModal();
-        };
-
-        window.openEditModal = function (lp) {
-            modalTitle.textContent = 'Chỉnh Sửa Loại Phòng: ' + lp.ten_loai_phong;
-            modalForm.action = "/admin/loai-phongs/" + lp.id;
-            methodContainer.innerHTML = '@method("PUT")';
-
-            document.getElementById('input-ten-loai-phong').value = lp.ten_loai_phong || '';
-            document.getElementById('input-gia-mac-dinh').value = lp.gia_mac_dinh || 0;
-            document.getElementById('input-so-nguoi-toi-da').value = lp.so_nguoi_toi_da || 2;
-            document.getElementById('input-mo-ta').value = lp.mo_ta || '';
-
-            showModal();
-        };
-
-        if (btnAdd) btnAdd.addEventListener('click', window.openCreateModal);
-        if (btnClose) btnClose.addEventListener('click', hideModal);
-        if (btnCancel) btnCancel.addEventListener('click', hideModal);
-
         // Filter search
         const searchInput = document.getElementById('search-room-type');
         const priceSelect = document.getElementById('filter-price');

@@ -22,12 +22,32 @@ class VaiTroController extends Controller
         return view('admin.vai-tros.index', compact('vaiTros', 'quyenGroups'));
     }
 
+    public function create(): View
+    {
+        $quyenGroups = $this->vaiTroService->getPermissionsGrouped();
+
+        return view('admin.vai-tros.create', compact('quyenGroups'));
+    }
+
     public function store(StoreVaiTroRequest $request): RedirectResponse
     {
         $this->vaiTroService->create($request->validated());
 
         return redirect()->route('admin.vai-tros.index')
             ->with('success', 'Thêm vai trò mới thành công!');
+    }
+
+    public function edit(int $id): View
+    {
+        $vaiTro = $this->vaiTroService->findById($id);
+
+        if (! $vaiTro) {
+            abort(404, 'Vai trò không tồn tại.');
+        }
+
+        $quyenGroups = $this->vaiTroService->getPermissionsGrouped();
+
+        return view('admin.vai-tros.edit', compact('vaiTro', 'quyenGroups'));
     }
 
     public function update(UpdateVaiTroRequest $request, int $id): RedirectResponse

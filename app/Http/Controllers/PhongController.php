@@ -42,6 +42,16 @@ class PhongController extends Controller
     }
 
     /**
+     * Form thêm buồng phòng mới.
+     */
+    public function create(): View
+    {
+        $loaiPhongs = $this->loaiPhongService->getAll();
+
+        return view('admin.phongs.create', compact('loaiPhongs'));
+    }
+
+    /**
      * Thêm phòng mới.
      */
     public function store(StorePhongRequest $request): RedirectResponse
@@ -53,6 +63,22 @@ class PhongController extends Controller
         $this->phongService->create($validated, $imageFiles, $onlineUrl);
 
         return redirect()->route('admin.phongs.index')->with('success', 'Đã thêm buồng phòng '.$validated['so_phong'].' thành công!');
+    }
+
+    /**
+     * Form chỉnh sửa thông tin buồng phòng.
+     */
+    public function edit(int $id): View
+    {
+        $phong = $this->phongService->findById($id);
+
+        if (! $phong) {
+            abort(404, 'Buồng phòng không tồn tại.');
+        }
+
+        $loaiPhongs = $this->loaiPhongService->getAll();
+
+        return view('admin.phongs.edit', compact('phong', 'loaiPhongs'));
     }
 
     /**

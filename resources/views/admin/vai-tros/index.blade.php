@@ -16,10 +16,10 @@
         </div>
 
         @can('vai_tro.create')
-        <button type="button" onclick="openCreateRoleModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-container text-white text-xs font-bold shadow-md hover:bg-black transition-all cursor-pointer shrink-0">
+        <a href="{{ route('admin.vai-tros.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-container text-white text-xs font-bold shadow-md hover:bg-black transition-all shrink-0">
             <span class="material-symbols-outlined text-[18px]">add</span>
             <span>Thêm Vai Trò Mới</span>
-        </button>
+        </a>
         @endcan
     </div>
 
@@ -82,13 +82,12 @@
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1">
                                 @can('vai_tro.update')
-                                <button type="button"
-                                    onclick='openEditRoleModal(@json(["id" => $vt->id, "ten_vai_tro" => $vt->ten_vai_tro, "quyen_ids" => $assignedIds]))'
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-xs transition-colors cursor-pointer"
-                                    title="Chỉnh sửa & phân quyền">
+                                <a href="{{ route('admin.vai-tros.edit', $vt->id) }}"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-xs transition-colors"
+                                   title="Chỉnh sửa & phân quyền">
                                     <span class="material-symbols-outlined text-[16px]">tune</span>
                                     <span>Phân Quyền</span>
-                                </button>
+                                </a>
                                 @endcan
                                 @can('vai_tro.delete')
                                     @if($vt->id > 3)
@@ -110,131 +109,4 @@
         </div>
     </div>
 </div>
-
-<!-- Modal Create / Edit Role with Permission Matrix -->
-<div id="modal-vaitro" class="hidden fixed inset-0 z-[100] bg-primary-container/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-surface-container-lowest rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
-        <div class="h-1.5 w-full bg-gradient-to-r from-secondary-container via-secondary to-primary-container"></div>
-
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <div>
-                <h3 id="modal-vaitro-title" class="font-headline-md text-lg font-bold text-on-surface">Tạo Vai Trò &amp; Phân Quyền</h3>
-                <p class="text-xs text-on-surface-variant">Đặt tên vai trò và chọn các quyền hạn được phép thao tác trong hệ thống</p>
-            </div>
-            <button type="button" onclick="closeRoleModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container hover:text-on-surface cursor-pointer">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-        </div>
-
-        <form id="form-vaitro" method="POST" class="flex-1 overflow-y-auto p-6 space-y-5">
-            @csrf
-            <div id="vaitro-method-container"></div>
-
-            <div>
-                <label class="block text-xs font-bold text-on-surface uppercase mb-1.5">Tên Vai Trò <span class="text-rose-600">*</span></label>
-                <input type="text" id="input-ten-vai-tro" name="ten_vai_tro" required class="w-full h-11 px-3.5 bg-surface-container-low border border-gray-200 rounded-xl text-xs font-semibold text-on-surface focus:ring-2 focus:ring-secondary/40 focus:outline-none" placeholder="VD: Kế toán, Quản lý buồng phòng, Giám sát...">
-            </div>
-
-            <div id="superadmin-lock-notice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">lock</span>
-                <span>Vai trò <strong>Quản trị viên (Admin)</strong> mặc định luôn sở hữu toàn bộ quyền hạn để đảm bảo an toàn hệ thống.</span>
-            </div>
-
-            <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span class="text-xs font-bold text-on-surface uppercase">Ma Trận Quyền Hạn Chi Tiết</span>
-                    <div class="flex items-center gap-2" id="bulk-permission-actions">
-                        <button type="button" onclick="toggleAllPermissions(true)" class="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface text-[11px] font-bold hover:bg-surface-container-highest cursor-pointer">Chọn tất cả</button>
-                        <button type="button" onclick="toggleAllPermissions(false)" class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 text-[11px] font-bold hover:bg-gray-200 cursor-pointer">Bỏ chọn hết</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach($quyenGroups as $nhom => $quyens)
-                    <div class="p-4 rounded-xl bg-surface-container-low/60 border border-gray-100 flex flex-col gap-2.5 permission-group-card">
-                        <div class="flex items-center justify-between border-b border-gray-200/70 pb-2">
-                            <span class="text-xs font-bold text-primary-container uppercase tracking-wide">{{ $nhom }}</span>
-                            <button type="button" onclick="toggleGroupPermissions(this)" class="text-[11px] font-bold text-secondary hover:underline cursor-pointer">Chọn nhóm</button>
-                        </div>
-                        <div class="flex flex-col gap-2">
-                            @foreach($quyens as $q)
-                            <label class="flex items-start gap-2.5 cursor-pointer group">
-                                <input type="checkbox" name="quyen_ids[]" value="{{ $q->id }}" class="permission-checkbox mt-0.5 rounded border-gray-300 text-primary-container focus:ring-secondary">
-                                <div class="flex flex-col">
-                                    <span class="text-xs font-semibold text-on-surface group-hover:text-secondary transition-colors">{{ $q->ten_quyen }}</span>
-                                    <span class="text-[10px] font-mono text-outline">{{ $q->ma_quyen }}</span>
-                                </div>
-                            </label>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-                <button type="button" onclick="closeRoleModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 cursor-pointer">Hủy bỏ</button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary-container text-white text-xs font-bold hover:bg-black shadow-md cursor-pointer">Lưu Vai Trò &amp; Quyền</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-@push('scripts')
-<script>
-    const roleModal = document.getElementById('modal-vaitro');
-    const roleForm = document.getElementById('form-vaitro');
-    const roleTitle = document.getElementById('modal-vaitro-title');
-    const methodContainer = document.getElementById('vaitro-method-container');
-    const nameInput = document.getElementById('input-ten-vai-tro');
-    const superAdminNotice = document.getElementById('superadmin-lock-notice');
-    const bulkActions = document.getElementById('bulk-permission-actions');
-
-    function setCheckboxesState(selectedIds, locked) {
-        document.querySelectorAll('.permission-checkbox').forEach(cb => {
-            const id = parseInt(cb.value, 10);
-            cb.checked = locked ? true : selectedIds.includes(id);
-            cb.disabled = locked;
-        });
-        superAdminNotice.classList.toggle('hidden', !locked);
-        bulkActions.classList.toggle('hidden', locked);
-    }
-
-    function openCreateRoleModal() {
-        roleTitle.textContent = 'Tạo Vai Trò & Phân Quyền Mới';
-        roleForm.action = "{{ route('admin.vai-tros.store') }}";
-        methodContainer.innerHTML = '';
-        nameInput.value = '';
-        setCheckboxesState([], false);
-        roleModal.classList.remove('hidden');
-    }
-
-    function openEditRoleModal(role) {
-        roleTitle.textContent = 'Cập Nhật Vai Trò: ' + role.ten_vai_tro;
-        roleForm.action = "{{ url('admin/vai-tros') }}/" + role.id;
-        methodContainer.innerHTML = '@method("PUT")';
-        nameInput.value = role.ten_vai_tro || '';
-        setCheckboxesState(role.quyen_ids || [], parseInt(role.id, 10) === 1);
-        roleModal.classList.remove('hidden');
-    }
-
-    function closeRoleModal() {
-        roleModal.classList.add('hidden');
-    }
-
-    function toggleAllPermissions(checked) {
-        document.querySelectorAll('.permission-checkbox:not(:disabled)').forEach(cb => {
-            cb.checked = checked;
-        });
-    }
-
-    function toggleGroupPermissions(btn) {
-        const card = btn.closest('.permission-group-card');
-        const boxes = card.querySelectorAll('.permission-checkbox:not(:disabled)');
-        if (!boxes.length) return;
-        const allChecked = Array.from(boxes).every(cb => cb.checked);
-        boxes.forEach(cb => cb.checked = !allChecked);
-    }
-</script>
-@endpush
 @endsection
