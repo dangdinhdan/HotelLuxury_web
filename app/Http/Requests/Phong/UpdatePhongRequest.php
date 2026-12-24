@@ -29,6 +29,8 @@ class UpdatePhongRequest extends FormRequest
             'trang_thai' => 'required|in:trong,dang_o,dang_don,bao_tri',
             'hinh_anh_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'hinh_anh_url' => 'nullable|string|max:1000',
+            'deleted_image_ids' => 'nullable|array',
+            'deleted_image_ids.*' => 'integer',
         ];
     }
 

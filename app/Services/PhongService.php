@@ -113,10 +113,34 @@ class PhongService
     /**
      * Cập nhật thông tin buồng phòng.
      */
-    public function update(int $id, array $data, array $imageFiles = [], ?string $onlineUrl = null): bool
+    public function update(int $id, array $data, array $imageFiles = [], ?string $onlineUrl = null, array $deletedImageIds = []): bool
     {
         $phong = Phong::findOrFail($id);
         $updated = $phong->update($data);
+
+        // Xóa các ảnh cũ đã được đánh dấu xóa (chỉ thuộc phòng hiện tại)
+        if (! empty($deletedImageIds)) {
+            $imagesToDelete = HinhAnhPhong::where('phong_id', $phong->id)
+                ->whereIn('id', $deletedImageIds)
+                ->get();
+
+            $appUrlPrefix = rtrim((string) config('app.url'), '/').'/storage/';
+
+            foreach ($imagesToDelete as $image) {
+                $relativePath = null;
+                if (str_starts_with($image->url, '/storage/')) {
+                    $relativePath = ltrim(substr($image->url, strlen('/storage/')), '/');
+                } elseif (str_starts_with($image->url, $appUrlPrefix)) {
+                    $relativePath = ltrim(substr($image->url, strlen($appUrlPrefix)), '/');
+                }
+
+                if ($relativePath !== null && $relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+                    Storage::disk('public')->delete($relativePath);
+                }
+
+                $image->delete();
+            }
+        }
 
         // Upload thêm ảnh nếu có
         foreach ($imageFiles as $file) {
@@ -137,6 +161,14 @@ class PhongService
                 'url' => $onlineUrl,
                 'is_primary' => false,
             ]);
+        }
+
+        // Đảm bảo phòng luôn có 1 ảnh đại diện nếu vẫn còn ít nhất 1 ảnh
+        if (! $phong->hinhAnhs()->where('is_primary', true)->exists()) {
+            $firstImage = $phong->hinhAnhs()->orderBy('id', 'asc')->first();
+            if ($firstImage) {
+                $firstImage->update(['is_primary' => true]);
+            }
         }
 
         return $updated;

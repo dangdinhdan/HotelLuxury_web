@@ -63,8 +63,9 @@ class PhongController extends Controller
         $validated = $request->validated();
         $imageFiles = $request->file('hinh_anh_files') ?? [];
         $onlineUrl = $validated['hinh_anh_url'] ?? null;
+        $deletedImageIds = $validated['deleted_image_ids'] ?? [];
 
-        $this->phongService->update($id, $validated, $imageFiles, $onlineUrl);
+        $this->phongService->update($id, $validated, $imageFiles, $onlineUrl, $deletedImageIds);
 
         return redirect()->route('admin.phongs.index')->with('success', 'Đã cập nhật phòng '.$validated['so_phong'].' thành công!');
     }

@@ -150,7 +150,7 @@
                             @endcan
 
                             @can('phong.update')
-                            <button onclick='openEditModal(@json($p))' class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer" title="Xem / Sửa" type="button">
+                            <button onclick='openEditModal(@json($p, JSON_HEX_APOS))' class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer" title="Xem / Sửa" type="button">
                                 <span class="material-symbols-outlined text-[16px]">edit</span>
                             </button>
                             @endcan
@@ -335,15 +335,44 @@
                         <span class="font-label-lg text-xs uppercase tracking-wider text-on-surface font-bold">3. Ảnh Thực Tế Buồng Phòng</span>
                     </div>
                 </div>
+
+                <!-- Danh sách ảnh cũ đã lưu (chỉ hiện khi Chỉnh sửa) -->
+                <div id="existing-images-section" class="hidden flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-on-surface">
+                            Ảnh đã thêm trước đó (<span id="existing-images-count">0</span>)
+                        </span>
+                        <span class="text-[10px] text-outline">Bấm nút xóa để đánh dấu xóa khi lưu</span>
+                    </div>
+                    <div id="existing-images-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                    <div id="existing-images-empty" class="hidden py-4 px-3 rounded-lg bg-surface-container-lowest border border-dashed border-gray-200 text-center text-[11px] text-outline">
+                        Buồng phòng này chưa có ảnh nào được lưu.
+                    </div>
+                    <div id="deleted-images-inputs"></div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
                     <div class="flex flex-col gap-1.5">
                         <label class="font-semibold text-gray-700">Tải tệp ảnh chụp thực tế (Hỗ trợ nhiều ảnh)</label>
-                        <input name="hinh_anh_files[]" type="file" multiple accept="image/*" class="w-full p-2 rounded-lg bg-surface-container-lowest text-xs text-gray-600 border border-dashed border-gray-300">
+                        <input id="input-hinh-anh-files" name="hinh_anh_files[]" type="file" multiple accept="image/*" class="w-full p-2 rounded-lg bg-surface-container-lowest text-xs text-gray-600 border border-dashed border-gray-300 cursor-pointer">
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="font-semibold text-gray-700">Hoặc liên kết hình ảnh trực tuyến (URL)</label>
                         <input id="input-online-url" name="hinh_anh_url" type="url" placeholder="https://..." class="w-full h-11 px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40 shadow-sm">
                     </div>
+                </div>
+
+                <!-- Xem trước ảnh mới chọn từ máy -->
+                <div id="new-images-preview-section" class="hidden flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-on-surface">
+                            Ảnh mới chọn tải lên (<span id="new-images-count">0</span>)
+                        </span>
+                        <button id="btn-clear-new-images" type="button" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+                            Bỏ chọn tất cả
+                        </button>
+                    </div>
+                    <div id="new-images-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
                 </div>
             </div>
 
@@ -435,6 +464,205 @@
         const btnCloseRoom = document.getElementById('btn-close-room-modal');
         const btnCancelRoom = document.getElementById('btn-cancel-room');
 
+        const existingImagesSection = document.getElementById('existing-images-section');
+        const existingImagesGrid = document.getElementById('existing-images-grid');
+        const existingImagesEmpty = document.getElementById('existing-images-empty');
+        const existingImagesCount = document.getElementById('existing-images-count');
+        const deletedImagesInputs = document.getElementById('deleted-images-inputs');
+
+        const inputHinhAnhFiles = document.getElementById('input-hinh-anh-files');
+        const inputOnlineUrl = document.getElementById('input-online-url');
+        const newImagesPreviewSection = document.getElementById('new-images-preview-section');
+        const newImagesPreviewGrid = document.getElementById('new-images-preview-grid');
+        const newImagesCount = document.getElementById('new-images-count');
+        const btnClearNewImages = document.getElementById('btn-clear-new-images');
+
+        let currentExistingImages = [];
+        let deletedImageIds = new Set();
+        let selectedNewFiles = [];
+        let previewObjectUrls = [];
+
+        function revokePreviewUrls() {
+            previewObjectUrls.forEach(url => URL.revokeObjectURL(url));
+            previewObjectUrls = [];
+        }
+
+        function syncDeletedImageInputs() {
+            deletedImagesInputs.innerHTML = '';
+            deletedImageIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'deleted_image_ids[]';
+                input.value = id;
+                deletedImagesInputs.appendChild(input);
+            });
+        }
+
+        function renderExistingImages() {
+            existingImagesGrid.innerHTML = '';
+            const activeCount = currentExistingImages.filter(img => !deletedImageIds.has(img.id)).length;
+            existingImagesCount.textContent = activeCount + '/' + currentExistingImages.length;
+
+            if (!currentExistingImages.length) {
+                existingImagesGrid.classList.add('hidden');
+                existingImagesEmpty.classList.remove('hidden');
+                syncDeletedImageInputs();
+                return;
+            }
+
+            existingImagesGrid.classList.remove('hidden');
+            existingImagesEmpty.classList.add('hidden');
+
+            currentExistingImages.forEach(img => {
+                const isDeleted = deletedImageIds.has(img.id);
+                const card = document.createElement('div');
+                card.className = 'relative group rounded-lg overflow-hidden bg-surface-container-lowest border shadow-sm transition-all ' +
+                    (isDeleted ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200');
+
+                const imgEl = document.createElement('img');
+                imgEl.src = img.url;
+                imgEl.alt = 'Ảnh phòng';
+                imgEl.className = 'w-full aspect-[4/3] object-cover transition-all ' +
+                    (isDeleted ? 'opacity-35 grayscale' : '');
+                card.appendChild(imgEl);
+
+                if (img.is_primary && !isDeleted) {
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-secondary text-white text-[9px] font-bold uppercase shadow';
+                    badge.textContent = 'Ảnh chính';
+                    card.appendChild(badge);
+                }
+
+                if (isDeleted) {
+                    const overlay = document.createElement('div');
+                    overlay.className = 'absolute inset-0 flex items-center justify-center pointer-events-none';
+                    const tag = document.createElement('span');
+                    tag.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow';
+                    tag.textContent = 'Sẽ xóa';
+                    overlay.appendChild(tag);
+                    card.appendChild(overlay);
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isDeleted
+                    ? 'absolute top-1.5 right-1.5 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold flex items-center gap-0.5 shadow cursor-pointer'
+                    : 'absolute top-1.5 right-1.5 w-7 h-7 rounded-md bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center shadow cursor-pointer';
+                btn.title = isDeleted ? 'Hoàn tác xóa ảnh' : 'Đánh dấu xóa ảnh';
+
+                if (isDeleted) {
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[13px]">undo</span><span>Hoàn tác</span>';
+                } else {
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[15px]">delete</span>';
+                }
+
+                btn.addEventListener('click', function () {
+                    if (deletedImageIds.has(img.id)) {
+                        deletedImageIds.delete(img.id);
+                    } else {
+                        deletedImageIds.add(img.id);
+                    }
+                    renderExistingImages();
+                });
+
+                card.appendChild(btn);
+                existingImagesGrid.appendChild(card);
+            });
+
+            syncDeletedImageInputs();
+        }
+
+        function syncFileInput() {
+            const dt = new DataTransfer();
+            selectedNewFiles.forEach(file => dt.items.add(file));
+            inputHinhAnhFiles.files = dt.files;
+        }
+
+        function renderNewImagesPreview() {
+            revokePreviewUrls();
+            newImagesPreviewGrid.innerHTML = '';
+            newImagesCount.textContent = selectedNewFiles.length;
+
+            if (!selectedNewFiles.length) {
+                newImagesPreviewSection.classList.add('hidden');
+                newImagesPreviewSection.classList.remove('flex');
+                return;
+            }
+
+            newImagesPreviewSection.classList.remove('hidden');
+            newImagesPreviewSection.classList.add('flex');
+
+            selectedNewFiles.forEach((file, index) => {
+                const objectUrl = URL.createObjectURL(file);
+                previewObjectUrls.push(objectUrl);
+
+                const card = document.createElement('div');
+                card.className = 'relative rounded-lg overflow-hidden bg-surface-container-lowest border border-emerald-200 shadow-sm';
+
+                const imgEl = document.createElement('img');
+                imgEl.src = objectUrl;
+                imgEl.alt = file.name;
+                imgEl.className = 'w-full aspect-[4/3] object-cover';
+                card.appendChild(imgEl);
+
+                const caption = document.createElement('div');
+                caption.className = 'px-2 py-1 text-[10px] text-on-surface-variant truncate bg-surface-container-lowest';
+                caption.textContent = file.name;
+                caption.title = file.name;
+                card.appendChild(caption);
+
+                const badge = document.createElement('span');
+                badge.className = 'absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase shadow';
+                badge.textContent = 'Mới';
+                card.appendChild(badge);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center shadow cursor-pointer';
+                removeBtn.title = 'Bỏ chọn ảnh này';
+                removeBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">close</span>';
+                removeBtn.addEventListener('click', function () {
+                    selectedNewFiles.splice(index, 1);
+                    syncFileInput();
+                    renderNewImagesPreview();
+                });
+                card.appendChild(removeBtn);
+
+                newImagesPreviewGrid.appendChild(card);
+            });
+        }
+
+        function resetImageSections() {
+            currentExistingImages = [];
+            deletedImageIds.clear();
+            selectedNewFiles = [];
+            revokePreviewUrls();
+            if (inputHinhAnhFiles) inputHinhAnhFiles.value = '';
+            if (inputOnlineUrl) inputOnlineUrl.value = '';
+            deletedImagesInputs.innerHTML = '';
+            existingImagesGrid.innerHTML = '';
+            existingImagesSection.classList.add('hidden');
+            existingImagesSection.classList.remove('flex');
+            newImagesPreviewGrid.innerHTML = '';
+            newImagesPreviewSection.classList.add('hidden');
+            newImagesPreviewSection.classList.remove('flex');
+        }
+
+        if (inputHinhAnhFiles) {
+            inputHinhAnhFiles.addEventListener('change', function () {
+                selectedNewFiles = Array.from(this.files || []);
+                renderNewImagesPreview();
+            });
+        }
+
+        if (btnClearNewImages) {
+            btnClearNewImages.addEventListener('click', function () {
+                selectedNewFiles = [];
+                syncFileInput();
+                renderNewImagesPreview();
+            });
+        }
+
         function showRoomModal() {
             roomModal.classList.remove('hidden');
             roomModal.classList.add('flex');
@@ -460,6 +688,7 @@
             roomForm.action = "{{ route('admin.phongs.store') }}";
             roomMethodContainer.innerHTML = '';
             roomForm.reset();
+            resetImageSections();
 
             const lpSelect = document.getElementById('input-loai-phong-id');
             if (lpSelect) window.onLoaiPhongChange(lpSelect);
@@ -471,6 +700,7 @@
             roomModalTitle.textContent = 'Chỉnh Sửa Thông Tin Buồng Phòng ' + phong.so_phong;
             roomForm.action = "/admin/phongs/" + phong.id;
             roomMethodContainer.innerHTML = '@method("PUT")';
+            resetImageSections();
 
             document.getElementById('input-so-phong').value = phong.so_phong || '';
             document.getElementById('input-tang').value = phong.tang || 1;
@@ -479,6 +709,12 @@
             document.getElementById('input-dien-tich-phong').value = phong.dien_tich || '';
             document.getElementById('input-suc-chua').value = phong.suc_chua_toi_da || 2;
             document.getElementById('input-mo-ta-phong').value = phong.mo_ta || '';
+
+            // Hiển thị ảnh cũ đã lưu
+            currentExistingImages = Array.isArray(phong.hinh_anhs) ? phong.hinh_anhs : [];
+            existingImagesSection.classList.remove('hidden');
+            existingImagesSection.classList.add('flex');
+            renderExistingImages();
 
             // Set radio button status
             const radios = document.querySelectorAll('.status-radio');
